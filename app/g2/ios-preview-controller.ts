@@ -60,8 +60,9 @@ import { onAnySettingChanged,
   previewColorSetting, lockScreenEnabledSetting, getBrightnessPreferences, getStringSettingById,
   nightscoutSiteUrlSetting, nightscoutApiTokenSetting, voiceProviderSetting, elevenLabsApiKeySetting,
   openAiApiKeySetting, sonioxApiKeySetting, whisperServerApiKeySetting, whisperServerLanguageSetting,
-  whisperServerModelSetting, whisperServerUrlSetting, effectiveRingConnectionMode, type RingConnectionMode, saveRecordingSetting, glassesTypeSetting, glassesModelName, shouldPopUpNewNotification } from '../ui/dashboard-settings'
+  whisperServerModelSetting, whisperServerUrlSetting, voiceLanguageSetting, effectiveRingConnectionMode, type RingConnectionMode, saveRecordingSetting, glassesTypeSetting, glassesModelName, shouldPopUpNewNotification } from '../ui/dashboard-settings'
 import { transcriptionKey, type VoiceProviderSelection } from '../native/cloud-stt-provider'
+import { resolveCaptureLanguage } from '../native/spoken-languages'
 import type { PhoneGesture } from '../phone-ui/phone-gestures'
 import { claimGlassesOnboardingAutoLaunch, ONBOARDING_APP_ID } from '../apps/onboarding/onboarding-progress'
 
@@ -1368,13 +1369,14 @@ export class IosPreviewController {
   /**
    * The transcription provider setting and the keys the cloud ones need. A
    * window that needs its own provider and language (Translate) sets them for
-   * every capture while it is open; otherwise only Whisper server is told a
-   * language (its own setting).
+   * every capture while it is open; otherwise the provider is told Voice >
+   * Spoken language (see resolveCaptureLanguage).
    */
   private voiceProvider(): VoiceProviderSelection {
     const choice = [...this.continuousClients.values()].find(options => options.transcription)?.transcription
     const provider = choice?.provider ?? voiceProviderSetting.get()
-    return { provider, language: choice ? choice.language : provider === 'whisper-server' ? whisperServerLanguageSetting.get() : '',
+    return { provider, language: resolveCaptureLanguage({ choice, provider,
+        whisperServerLanguage: whisperServerLanguageSetting.get(), voiceLanguage: voiceLanguageSetting.get() }),
       elevenLabsApiKey: elevenLabsApiKeySetting.get(), openAiApiKey: openAiApiKeySetting.get(), sonioxApiKey: sonioxApiKeySetting.get(),
       whisperServerUrl: whisperServerUrlSetting.get(), whisperServerModel: whisperServerModelSetting.get(),
       whisperServerApiKey: whisperServerApiKeySetting.get() }

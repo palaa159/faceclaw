@@ -143,7 +143,7 @@ test('native controller gets defaults before start and records all session owner
 test('Music settings keeps toggles and selection when a new app arrives and supports back', async () => {
   const { prefs } = store();
   let refreshes = 0, closes = 0;
-  const textwrap = load('app/graphics/textwrap.ts');
+  const textwrap = load('app/graphics/textwrap.ts', (id) => { if (id === './thai-text') return require('../.test-build/app/graphics/thai-text.js'); throw new Error(`Unexpected import ${id} in textwrap.ts`); });
   const graphics = require('../.test-build/app/graphics/image.js');
   const { BdfFont } = load('app/graphics/bdffont.ts', () => ({}));
   const font = BdfFont.parse(source('app/fonts/terminus/ter-u20n.bdf'));

@@ -72,6 +72,7 @@ import {
   sonioxApiKeySetting,
   whisperServerApiKeySetting,
   whisperServerLanguageSetting,
+  voiceLanguageSetting,
   whisperServerModelSetting,
   whisperServerUrlSetting,
   screenFadeSetting,
@@ -333,7 +334,8 @@ function settingsSections(): SettingsSection[] {
 /**
  * The Voice rows, as a function of the current settings: the self-hosted
  * Whisper server's rows follow the Transcription Provider row while that
- * server is the selected provider. The same array while that holds, so the
+ * server is the selected provider, then Spoken language (which the server's
+ * own language row overrides). The same array while that holds, so the
  * panel's menu sees a stable list between paints.
  */
 function voiceRows(): () => MenuItem[] {
@@ -344,10 +346,11 @@ function voiceRows(): () => MenuItem[] {
     textSettingMenuItem(whisperServerLanguageSetting),
     textSettingMenuItem(whisperServerApiKeySetting),
   ];
+  const language = [enumSettingMenuItem(voiceLanguageSetting)];
   // No downloadable on-device models on iOS: its on-device option is Apple's recognizer.
   const models = global.isIOS ? [] : [asrModelMenuItem("moonshine"), asrModelMenuItem("whisper-base-en")];
-  const plain = [...top, ...models];
-  const withWhisperServer = [...top, ...whisperServer, ...models];
+  const plain = [...top, ...language, ...models];
+  const withWhisperServer = [...top, ...whisperServer, ...language, ...models];
   return () => (voiceProviderSetting.get() === "whisper-server" ? withWhisperServer : plain);
 }
 

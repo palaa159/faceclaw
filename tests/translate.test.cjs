@@ -20,6 +20,7 @@ function settingsHarness({ main = 'onboard', setUp = [] } = {}) {
   const labels = { elevenlabs: 'ElevenLabs', whisper: 'OpenAI (Whisper)', soniox: 'Soniox', 'whisper-server': 'Whisper server' };
   const available = new Set(setUp);
   return loader({}, {
+    '../../native/spoken-languages': require('../.test-build/app/native/spoken-languages.js'),
     '../../ui/dashboard-settings': {
       ConfigSettingEnum: Setting,
       ConfigSettingBoolean: Setting,

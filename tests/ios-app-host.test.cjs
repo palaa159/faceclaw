@@ -5,7 +5,8 @@ const vm = require('node:vm');
 const ts = require('typescript');
 const path = require('node:path');
 // The provider settings ios-preview-controller hands the voice bridge.
-const voiceSettings = { voiceProviderSetting: { get: () => 'onboard' }, elevenLabsApiKeySetting: { get: () => '' },
+const spokenLanguages = require('../.test-build/app/native/spoken-languages.js');
+const voiceSettings = { voiceProviderSetting: { get: () => 'onboard' }, voiceLanguageSetting: { get: () => 'auto' }, elevenLabsApiKeySetting: { get: () => '' },
   openAiApiKeySetting: { get: () => '' }, sonioxApiKeySetting: { get: () => '' },
   whisperServerUrlSetting: { get: () => '' }, whisperServerModelSetting: { get: () => '' },
   whisperServerLanguageSetting: { get: () => '' }, whisperServerApiKeySetting: { get: () => '' } };
@@ -114,7 +115,7 @@ test('iOS host forwards hands-free capture mode to the voice bridge', async () =
   const captures = [];
   const { IosPreviewController } = load('app/g2/ios-preview-controller.ts', { require: id => id === '../native/ios-voice-input'
     ? { iosVoiceInput: { startGlassesCapture: (_session, _voice, _log, endpointing) => captures.push(endpointing) } }
-    : id === '../ui/dashboard-settings' ? voiceSettings : {} });
+    : id === '../ui/dashboard-settings' ? voiceSettings : id === '../native/spoken-languages' ? spokenLanguages : {} });
   const host = Object.create(IosPreviewController.prototype);
   host.communicator = {}; host.state = { phase: 'connected' }; host.continuousClients = new Map();
   await host.startVoiceCapture(true);
@@ -172,7 +173,7 @@ test('settings-driven repaint runs after font cache invalidation, regardless of 
   let cachedFont = 'Light';
   const api = load('app/ui/dashboard-settings.ts', { global: { isIOS: true },
     require: id => id.includes('settings-store') ? { onSettingsStoreChanged: fn => listeners.push(fn) }
-      : { Layer: class {}, ASSISTANT_MODEL_CHOICES: [] },
+      : { Layer: class {}, ASSISTANT_MODEL_CHOICES: [], ...require('../.test-build/app/native/spoken-languages.js') },
     setTimeout: fn => tasks.push(fn),
   });
   api.onAnySettingChanged(() => painted.push(cachedFont));
@@ -351,7 +352,7 @@ test('iOS preview voice uses the phone microphone, while connected capture stays
     startPhoneCapture: async (voice, _log, endpointing) => calls.push(['phone', voice.provider, endpointing]),
     startGlassesCapture: async (_session, voice, _log, endpointing) => calls.push(['glasses', voice.provider, endpointing]) };
   const { IosPreviewController } = load('app/g2/ios-preview-controller.ts', {
-    require: id => id === '../native/ios-voice-input' ? { iosVoiceInput: bridge } : id === '../ui/dashboard-settings' ? voiceSettings : {},
+    require: id => id === '../native/ios-voice-input' ? { iosVoiceInput: bridge } : id === '../ui/dashboard-settings' ? voiceSettings : id === '../native/spoken-languages' ? spokenLanguages : {},
   });
   const host = Object.create(IosPreviewController.prototype);
   host.active = true; host.glassesLocked = false; host.communicator = null; host.state = { phase: 'disconnected' };
@@ -396,7 +397,8 @@ test('iOS continuous capture is shared by windows and restarts after a disconnec
   const { IosPreviewController } = load('app/g2/ios-preview-controller.ts', {
     require: id => id === '../native/ios-voice-input' ? { iosVoiceInput: bridge } : id === '../ui/dashboard-settings' ? settings
       : id === '../ui/shell/voice-activity' ? { voiceActivity: { setActive: (active, holder) => claims.push([active, holder]) } }
-      : id === '../native/cloud-stt-provider' ? { transcriptionKey: voice => `${voice.provider}:${voice.language}` } : {},
+      : id === '../native/cloud-stt-provider' ? { transcriptionKey: voice => `${voice.provider}:${voice.language}` }
+      : id === '../native/spoken-languages' ? spokenLanguages : {},
     setTimeout(callback, ms) { const id = ++timerId; timers.set(id, { callback, ms }); return id; },
     clearTimeout(id) { timers.delete(id); },
   });

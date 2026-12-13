@@ -99,7 +99,7 @@ function settingsEnv(stored = {}) {
     return sandbox.exports;
   };
   const dashboardSettings = run('app/ui/dashboard-settings.ts',
-    id => id.includes('settings-store') ? settingsStore : { Layer: class {}, ASSISTANT_MODEL_CHOICES: [] });
+    id => id.includes('settings-store') ? settingsStore : { Layer: class {}, ASSISTANT_MODEL_CHOICES: [], ...require('../.test-build/app/native/spoken-languages.js') });
   const settings = run('app/ui/wake-gesture-settings.ts', id => {
     if (id === './dashboard-settings') return dashboardSettings;
     if (id === '../native/settings-store') return settingsStore;

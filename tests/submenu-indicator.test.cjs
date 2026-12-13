@@ -23,7 +23,7 @@ const largeFont = { lineHeight: 19 };
 const { drawSubmenuIndicator, submenuItem } = load('app/ui/menu.ts', {
   './menu-animation-pref': require('../.test-build/app/ui/menu-animation-pref.js'), './animation-speed': require('../.test-build/app/ui/animation-speed.js'),
   '../native/settings-store': { getStringSetting: (_key, fallback) => fallback }, '../graphics/screen-size': { screenWidth: () => 640, screenHeight: () => 480 },
-  '../graphics/image': graphics, '../graphics/textwrap': load('app/graphics/textwrap.ts', {}), '../graphics/ui-fonts': { getDefaultSmallFont: () => terminus12 },
+  '../graphics/image': graphics, '../graphics/textwrap': load('app/graphics/textwrap.ts', { './thai-text': require('../.test-build/app/graphics/thai-text.js') }), '../graphics/ui-fonts': { getDefaultSmallFont: () => terminus12 },
   '../util/numeric-util': { clamp: (n, lo, hi) => Math.max(lo, Math.min(hi, n)) }, './gestures': {},
   './metrics': require('../.test-build/app/ui/metrics.js'), './menu-core': require('../.test-build/app/ui/menu-core.js'),
 });

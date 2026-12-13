@@ -4,6 +4,8 @@
  * measurement (integer and kerning-free, so slightly conservative for kerned
  * faces), measureText feeds truncation.
  */
+import { isThaiSplitSafe, thaiLineBreakOffsets } from "./thai-text";
+
 export interface WrapFont {
   measureText(text: string): number;
   getGlyph(codePoint: number): { dwidthX: number } | undefined;
@@ -45,7 +47,10 @@ export function findWrapOpportunities(text: string): number[] {
 
     i = next;
   }
-  return offsets;
+  // Thai runs have no spaces: add their word (or cluster-safe) boundaries.
+  const thai = thaiLineBreakOffsets(text);
+  if (thai.length === 0) return offsets;
+  return [...new Set([...offsets, ...thai])].sort((a, b) => a - b);
 }
 
 export function wrapText(font: WrapFont, text: string, targetWidth: number, opts: WrapTextOptions = {}): string[] {
@@ -105,7 +110,7 @@ function wrapParagraph(font: WrapFont, paragraph: string, targetWidth: number, o
       break;
     }
 
-    const splitOffset = furthestFittingOffset(widths, start, targetWidth);
+    const splitOffset = furthestFittingOffset(paragraph, widths, start, targetWidth);
     if (opts.breakLongWords && splitOffset > start && splitOffset > best
       && (best < 0 || (overflow >= 0 && wordWidth(paragraph, widths, best, overflow) > targetWidth))) {
       best = splitOffset;
@@ -114,7 +119,7 @@ function wrapParagraph(font: WrapFont, paragraph: string, targetWidth: number, o
       best = splitOffset;
     }
     if (best <= start) {
-      best = nextOffset(widths, start);
+      best = nextOffset(paragraph, widths, start);
     }
 
     const lineEnd = trimEndOffset(paragraph, best);
@@ -140,13 +145,17 @@ function measureOffsets(font: WrapFont, text: string): Map<number, number> {
   return widths;
 }
 
-function furthestFittingOffset(widths: Map<number, number>, start: number, targetWidth: number): number {
+/**
+ * The furthest offset after `start` that fits, for splitting a word. It never
+ * splits a Thai cluster or strands a Thai vowel (see isThaiSplitSafe).
+ */
+function furthestFittingOffset(text: string, widths: Map<number, number>, start: number, targetWidth: number): number {
   const startWidth = measureSpan(widths, start);
   let best = start;
   for (const offset of widths.keys()) {
     if (offset <= start) continue;
     if (measureSpan(widths, offset) - startWidth <= targetWidth) {
-      best = offset;
+      if (isThaiSplitSafe(text, offset)) best = offset;
       continue;
     }
     break;
@@ -154,11 +163,15 @@ function furthestFittingOffset(widths: Map<number, number>, start: number, targe
   return best;
 }
 
-function nextOffset(widths: Map<number, number>, start: number): number {
+/** The first offset after `start` that may end a line, so wrapping always makes progress. */
+function nextOffset(text: string, widths: Map<number, number>, start: number): number {
+  let last = start;
   for (const offset of widths.keys()) {
-    if (offset > start) return offset;
+    if (offset <= start) continue;
+    if (isThaiSplitSafe(text, offset)) return offset;
+    last = offset;
   }
-  return start;
+  return last;
 }
 
 function measureSpan(widths: Map<number, number>, offset: number): number {
