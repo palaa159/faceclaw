@@ -173,11 +173,15 @@ type SegmenterConstructor = new (locale: string, options: { granularity: "word" 
 
 let defaultSegmenter: WordSegmenter | null | undefined;
 
-/** A Thai word segmenter when the runtime has one (Intl.Segmenter with ICU data), else null. */
+/**
+ * A Thai word segmenter when the runtime has one (Intl.Segmenter with ICU data), else null.
+ * NativeScript's Android V8 is built without ICU, so there `Intl` itself is undefined.
+ */
 export function thaiWordSegmenter(): WordSegmenter | null {
   if (defaultSegmenter !== undefined) return defaultSegmenter;
-  const Segmenter = (Intl as unknown as { Segmenter?: SegmenterConstructor }).Segmenter;
   defaultSegmenter = null;
+  if (typeof Intl === "undefined") return defaultSegmenter;
+  const Segmenter = (Intl as unknown as { Segmenter?: SegmenterConstructor }).Segmenter;
   if (typeof Segmenter === "function") {
     try {
       defaultSegmenter = new Segmenter("th", { granularity: "word" });
@@ -193,9 +197,10 @@ export function thaiWordSegmenter(): WordSegmenter | null {
  * With a segmenter they are its word boundaries (kept only where cluster-safe);
  * without one, every cluster-safe point between two Thai letters.
  */
-export function thaiLineBreakOffsets(text: string, segmenter: WordSegmenter | null = thaiWordSegmenter()): number[] {
+export function thaiLineBreakOffsets(text: string, segmenter?: WordSegmenter | null): number[] {
   // Wrapping runs on every paragraph: skip the segmenter for text without Thai.
   if (!THAI_LETTER_PATTERN.test(text)) return [];
+  if (segmenter === undefined) segmenter = thaiWordSegmenter();
   const between = (offset: number) => {
     const before = codePointBefore(text, offset);
     const after = text.codePointAt(offset);

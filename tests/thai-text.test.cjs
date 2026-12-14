@@ -88,3 +88,23 @@ test('breaks are only reported between two Thai letters', () => {
     assert.ok(offset > 3 && offset < 6, `offset ${offset} outside the Thai run`);
   }
 });
+
+test('wrapping works when the runtime has no Intl at all (NativeScript Android V8)', () => {
+  const modulePath = require.resolve('../.test-build/app/graphics/thai-text.js');
+  const savedIntl = globalThis.Intl;
+  const savedModule = require.cache[modulePath];
+  delete require.cache[modulePath];
+  delete globalThis.Intl;
+  try {
+    const fresh = require(modulePath);
+    assert.deepEqual(fresh.thaiLineBreakOffsets('no Thai here'), []);
+    const text = 'เราจะไปเที่ยว';
+    const offsets = fresh.thaiLineBreakOffsets(text);
+    assert.ok(offsets.length > 0);
+    for (const offset of offsets) assert.ok(fresh.isThaiSplitSafe(text, offset), `unsafe break at ${offset}`);
+  } finally {
+    globalThis.Intl = savedIntl;
+    delete require.cache[modulePath];
+    if (savedModule) require.cache[modulePath] = savedModule;
+  }
+});
