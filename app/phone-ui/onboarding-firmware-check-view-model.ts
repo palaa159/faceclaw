@@ -391,8 +391,8 @@ export class OnboardingFirmwareCheckViewModel extends Observable {
         this.headline = "Firmware Update Available";
         this.status =
           `Your glasses run ${describeFirmwareExtension(extension)}${version ? `, based on stock ${version}` : ""}. ` +
-          `This version of Faceclaw needs revision ${REQUIRED_FACECLAW_FIRMWARE_VERSION}. ` +
-          "Tap Install Firmware to update it.";
+          `This version of Faceclaw needs revision ${REQUIRED_FACECLAW_FIRMWARE_VERSION} ` +
+          `on stock ${BASE_STOCK_VERSION_TEXT}. Tap Install Firmware to update it.`;
         break;
       case "other-custom":
         this.setPhase("flashable");

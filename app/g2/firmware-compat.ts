@@ -34,9 +34,13 @@ const LEGACY_PREFIX = "EVENCFW";
 // The stock firmware release Faceclaw's custom image is built from. Stock at or
 // below this can be flashed with our patched image; a newer stock version is
 // unrecognized (its layout may differ from what our patch set targets).
-export const BASE_STOCK_VERSION = [2, 3, 0, 24];
+// Keep in sync with the stock base of the g2flash patch set (CFW_PATCH_SET.base
+// in firmware/cfw-patches.ts and BASE in g2flash's build_cfw.sh).
+export const BASE_STOCK_VERSION = [2, 5, 0, 14];
 export const BASE_STOCK_VERSION_TEXT = BASE_STOCK_VERSION.join(".");
-export const VALIDATED_STOCK_VERSION = [2, 4, 1, 4];
+// The newest stock version on which flashing has been tested. No stock release
+// newer than the base has been, so this is the base itself.
+export const VALIDATED_STOCK_VERSION = BASE_STOCK_VERSION;
 export const VALIDATED_STOCK_VERSION_TEXT = VALIDATED_STOCK_VERSION.join(".");
 
 export type FirmwareExtension =
@@ -163,7 +167,8 @@ export function reportedFirmwareVersion(info: FirmwareInfo): string {
  * - "custom": Faceclaw's firmware at the required revision (or newer) is
  *   already installed — nothing to flash.
  * - "older-faceclaw": Faceclaw's firmware at an older revision (including
- *   the pre-revision "EVENCFW" builds) — flash to update it.
+ *   the pre-revision "EVENCFW" builds), or at the required revision but built
+ *   on a stock release older than BASE_STOCK_VERSION — flash to update it.
  * - "other-custom": custom firmware from a different source — flash to
  *   replace it.
  * - "flashable-stock": stock firmware at or below the version we build from.
@@ -189,12 +194,16 @@ export function classifyOnboardingFirmware(info: FirmwareInfo): {
   const extension = parseFirmwareExtension(info.extension);
   const version = reportedFirmwareVersion(info);
   switch (extension.kind) {
-    case "faceclaw":
-      return {
-        kind: extension.version >= REQUIRED_FACECLAW_FIRMWARE_VERSION ? "custom" : "older-faceclaw",
-        version,
-        extension,
-      };
+    case "faceclaw": {
+      // The revision is the app contract and stays the same across stock bases,
+      // so an install on an older base is told apart by the version the arms
+      // report. Updating it matters: only an install on the current base can be
+      // rolled back to that stock release.
+      const current =
+        extension.version >= REQUIRED_FACECLAW_FIRMWARE_VERSION &&
+        (!version || compareVersions(parseDottedVersion(version), BASE_STOCK_VERSION) >= 0);
+      return { kind: current ? "custom" : "older-faceclaw", version, extension };
+    }
     case "legacy-faceclaw":
       return { kind: "older-faceclaw", version, extension };
     case "other":

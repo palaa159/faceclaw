@@ -28,7 +28,8 @@ test("the required revision and newer revisions are compatible", () => {
   assert.equal(compat.firmwareIncompatibilityMessage(info(`Faceclaw/${REQUIRED}`)), null);
   assert.equal(compat.hasCompatibleFirmware(info(`Faceclaw/${REQUIRED + 5}`)), true);
   assert.equal(compat.firmwareIncompatibilityMessage(info(`Faceclaw/${REQUIRED + 5}`)), null);
-  assert.equal(compat.classifyOnboardingFirmware(info(`Faceclaw/${REQUIRED + 5}`)).kind, "custom");
+  const base = compat.BASE_STOCK_VERSION_TEXT;
+  assert.equal(compat.classifyOnboardingFirmware(info(`Faceclaw/${REQUIRED + 5}`, base, base)).kind, "custom");
 });
 
 test("older Faceclaw revisions and legacy EVENCFW builds need a reflash", () => {
@@ -65,8 +66,18 @@ test("stock firmware classifies by base version and warns on the main screen", (
   assert.equal(compat.classifyOnboardingFirmware(info("", "2.2.10.10", "2.2.10.10")).kind, "flashable-stock");
   assert.equal(compat.classifyOnboardingFirmware(info("", "2.3.0.1", "2.3.0.1")).kind, "flashable-stock");
   assert.equal(compat.classifyOnboardingFirmware(info("", "2.3.0.24", "2.3.0.24")).kind, "flashable-stock");
-  // Faceclaw firmware on a newer base is still judged by its revision, not the base.
-  assert.equal(compat.classifyOnboardingFirmware(info(`Faceclaw/${REQUIRED}`, "2.3.0.1", "2.3.0.1")).kind, "custom");
+  assert.equal(compat.classifyOnboardingFirmware(info("", "2.4.1.4", "2.4.1.4")).kind, "flashable-stock");
+  assert.equal(compat.classifyOnboardingFirmware(info("", "2.5.0.14", "2.5.0.14")).kind, "flashable-stock");
+  assert.equal(compat.classifyOnboardingFirmware(info("", "2.5.0.15", "2.5.0.14")).kind, "newer-stock-unvalidated");
+  // The Thai font firmware reports its own extension on the same stock base.
+  assert.equal(compat.classifyOnboardingFirmware(info("g2-thai/3", "2.5.0.14", "2.5.0.14")).kind, "other-custom");
+  // Faceclaw firmware at the required revision is current on the base or a newer one...
+  assert.equal(compat.classifyOnboardingFirmware(info(`Faceclaw/${REQUIRED}`, compat.BASE_STOCK_VERSION_TEXT, compat.BASE_STOCK_VERSION_TEXT)).kind, "custom");
+  assert.equal(compat.classifyOnboardingFirmware(info(`Faceclaw/${REQUIRED}`, "2.5.0.15", "2.5.0.15")).kind, "custom");
+  // ...but an install built on an older stock release is offered the update.
+  assert.equal(compat.classifyOnboardingFirmware(info(`Faceclaw/${REQUIRED}`, "2.3.0.24", "2.3.0.24")).kind, "older-faceclaw");
+  // It still runs: only onboarding looks at the base.
+  assert.equal(compat.hasCompatibleFirmware(info(`Faceclaw/${REQUIRED}`, "2.3.0.24", "2.3.0.24")), true);
 });
 
 test("reportedFirmwareVersion picks the higher arm", () => {
