@@ -240,6 +240,9 @@ The Claude Code permission prompt takes the whole view. `app/apps/terminal/decis
 ### Menu Selection
 `app/graphics/menu-highlight-list.ts`, `app/ui/menu-core.ts`. Rounded box (SIGN_RADIUS) with Wash fill (0 when unfocused), Rule stroke, and the "›" arrow in Band when focused, Past when not. Slides from the previous row (animated via the display list). Selected row text is Band; disabled text is Rule. Scrollbar: 3px, Wash track, Past thumb.
 
+### Launcher List (glasses)
+`app/apps/launcher/launcher-list.ts`, the default launcher layout (Settings > Customization > Launcher: List or Grid). One row per app or folder: pictogram tile (5/8 of the grid's icon size), name in Text (Primary when selected and focused), and the live state right-aligned: a lit Waiting tag when the app's window asks for attention, "Open" in Past when it has a window, a folder's app count in Past plus a chevron. Most-used first (launch counts in `launcher.usage`), ties alphabetical; the cursor follows the destination, not the index, when a launch reorders rows. Built for the temple touchpads alone: swipe moves one row, tap opens (one tap to any app, where the grid takes two), double tap backs out of a folder, then to the sidebar. A folder opens in place under its name in Past over a Rule line.
+
 ### Buttons (phone)
 - **Shape:** sign corners (3), no elevation.
 - **Primary:** Sign Black with Signage Yellow Bold type; on the board, Yellow with Sign Black.
@@ -276,8 +279,6 @@ Touchpad: a Yellow sign field, radius 3, Bold Sign Black focus text, Muted hints
 - **Don't** let a gesture answer a prompt outright; gestures move Claude's cursor, a tap confirms.
 
 ### Known gaps (built system vs. direction contract)
-- Launcher is still upstream's icon grid; the list-of-destinations mode is not built.
-- Gestures are cursor-only; the contract's swipe-back Allow / swipe-forward Deny mapping is pending an owner decision.
 - No split-flap (departures-board) motion; the only motion is the selection slide.
 - The ahead/behind rows under the decision band (last result, last edit, next reminder) are not built.
 - Glasses visuals were verified with node renders (Terminus stand-in for the UI font), not on device.

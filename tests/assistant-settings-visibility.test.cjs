@@ -103,6 +103,7 @@ function settingsEnv(initialUrl = '', initialModel = 'openai-compatible', glasse
     },
     '../font-picker': { uiFontPickerMenuItem: () => ({ label: 'Font' }) },
     '../density-setting': { densityMenuItem: () => ({ label: 'Density' }) },
+    '../launcher-layout-setting': { launcherLayoutMenuItem: () => ({ label: 'Launcher' }) },
     '../notification-filter': { NotificationFilterLayer: class {} },
     '../keyboard-settings': { keyboardSettingsMenuItem: () => ({ label: 'Bluetooth keyboard' }) },
     '../keybinding-settings': { keybindingsMenuItem: () => ({ label: 'Keybindings' }) },

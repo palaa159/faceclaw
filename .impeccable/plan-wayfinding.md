@@ -29,8 +29,10 @@ UI edit.
 5. Idle: glance band at top edge (time, agent state, next reminder), rest clear.
 6. Status/chrome (chrome-layer.ts): sign-band status line, app-switcher as
    signRows with attention marked by a lit tile.
-7. Launcher (icon-grid.ts): wayfinding list of destinations (pictogram tile +
-   name + live state), most-used first; grid kept as an option.
+7. Launcher: wayfinding list of destinations (pictogram tile + name + live
+   state), most-used first; grid kept as an option (Settings > Customization >
+   Launcher). Built: apps/launcher/launcher-list.ts, launcher-layout.ts,
+   launcher-usage.ts.
 8. Menus (menu.ts/menu-core.ts): signRow styling, chevrons, section bands.
 9. Motion: subtle split-flap style band update only (display-list cost checked).
 
@@ -39,8 +41,9 @@ UI edit.
     selection prompt in the last screen rows ("Do you want to ..." + numbered
     options with the cursor), return question, command, options.
 11. Render the band + up to 3 answer cards over the terminal view when a prompt
-    is detected; gestures: swipe back = option 1, swipe forward = last option
-    ("No"), tap = reply by voice. Send keys through the existing terminal key
+    is detected. Gestures are cursor-only (owner decision 2026-12-14): a
+    swipe moves Claude's cursor (ArrowUp/ArrowDown), a tap sends Enter, so a
+    stray swipe can never approve. Send keys through the existing terminal key
     path (terminal-keys.ts). Bell still raises attention.
 12. Session list rows (session-list.ts): name, state (working/waiting/idle),
     last activity.
