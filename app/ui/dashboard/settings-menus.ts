@@ -111,6 +111,7 @@ import {
 import { longPressActionSetting, longPressListenUntilSetting } from "../long-press-settings";
 import { openSettingsSubMenu, SettingsPanelLayer, type SettingsSection } from "./settings-panel";
 import { watchAppInstallMenuItems } from "./watch-app-install-menu";
+import { densityMenuItem } from "../density-setting";
 import { uiFontPickerMenuItem } from "../font-picker";
 import { NotificationFilterLayer } from "../notification-filter";
 import { compatibleModelDiscoveryMenuItem } from "../openai-compatible-model-picker";
@@ -388,6 +389,9 @@ function gestureRows(): () => MenuItem[] {
 function customizationRows(): () => MenuItem[] {
   // Opens the modal font picker (face, weight, size) for UI text.
   const font = uiFontPickerMenuItem();
+  // Glanceable / Balanced / Dense: restyles the font and how much a Claude
+  // Code decision shows (ui/density-setting.ts).
+  const density = densityMenuItem();
   // Left / right / bottom edge, or popup; the dashboard controller moves or
   // resizes windows on change.
   const position = enumSettingMenuItem(appSwitcherPositionSetting);
@@ -416,9 +420,9 @@ function customizationRows(): () => MenuItem[] {
     // Miles or kilometers: Weather's wind speed and Navigate's distances.
     enumSettingMenuItem(distanceUnitSetting),
   ];
-  const bottomRows = [font, position, depth, statusBar, windowBorder, ...rest];
-  const popupRows = [font, position, depth, statusBar, statusBarVisibility, windowBorder, ...rest];
-  const sideRows = [font, position, ...rest];
+  const bottomRows = [font, density, position, depth, statusBar, windowBorder, ...rest];
+  const popupRows = [font, density, position, depth, statusBar, statusBarVisibility, windowBorder, ...rest];
+  const sideRows = [font, density, position, ...rest];
   return () => {
     switch (appSwitcherPositionSetting.get()) {
       case "bottom":

@@ -138,6 +138,7 @@ export class TerminalWidget implements GlanceWidget {
           active: isSessionRowActive(row, nowMs),
           phase: this.phase,
           value: 200,
+          waiting: row.waiting,
         });
         y += step;
       }

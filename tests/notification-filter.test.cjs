@@ -107,6 +107,7 @@ function ui(fontSize = 12, iconSize = 25) {
     readNotificationIconByKey: () => ({ icon: null, stale: false }),
   };
   const dependencies = {
+  './theme/wayfinding': require('../.test-build/app/ui/theme/wayfinding.js'), 
     '../graphics/image': { ...graphics, GrayImage: RecordingImage },
     '../graphics/textwrap': textwrap,
     '../graphics/ui-fonts': { getDefaultSmallFont: () => font },

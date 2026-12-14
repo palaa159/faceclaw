@@ -1,6 +1,7 @@
 import type { MenuHighlightAnimation } from '../ui/menu-highlight-motion';
 import { DrawExpression as E, type DrawValue } from './draw-expression';
 import { DrawOp, type DisplayList, type ListCall, type ListImage } from './display-list';
+import { selectionMarkerCalls } from './menu-highlight-list';
 
 export type MenuScrollHighlight = {
   /** Row top within the viewport; clamped inside it. */
@@ -11,6 +12,8 @@ export type MenuScrollHighlight = {
   /** Gray8, like drawMenuHighlight. */
   background: number;
   border: number;
+  /** Gray8 of the selection arrow (SELECTION_MARKER); 0 draws none. */
+  marker?: number;
 };
 
 /**
@@ -45,6 +48,7 @@ export function menuScrollList(strip: ListImage, stripX: number, viewportHeight:
       : highlight.y.max(E.i32(0)).min(E.i32(viewportHeight - highlight.height));
     calls.push({ op: DrawOp.ROUNDED_RECT, x: 0, y, width: highlight.width, height: highlight.height, radius: highlight.radius,
       background: q(highlight.background), border: q(highlight.border) });
+    if (highlight.marker) calls.push(...selectionMarkerCalls(0, y, highlight.height, q(highlight.marker)));
   }
   return { resources: [strip], timeline: { token: timeline.token, startedAt: timeline.startedAt }, calls };
 }

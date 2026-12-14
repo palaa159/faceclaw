@@ -50,7 +50,7 @@ import { finishWorkerShutdown } from "../../ui/shell/worker-lifecycle";
 import { GrayImage, type UiFont } from "../../graphics/image";
 import { flattenPlanesWithDraws, planesFingerprint, type Plane } from "../../graphics/plane";
 import { prepareFrameDraws } from "../../graphics/glyph-wire";
-import { getDefaultSmallFont, getTerminalFontConfig } from "../../graphics/ui-fonts";
+import { getDefaultMediumFont, getDefaultSmallFont, getTerminalFontConfig } from "../../graphics/ui-fonts";
 import { HUB_TITLE_INSET_X, layoutHubHeader } from "./hub-header";
 import { TERMINAL_ICON_GLYPHS, type IconActivity } from "../../graphics/icons";
 import {
@@ -79,7 +79,11 @@ import {
   type SshHostKey,
 } from "../../native/ssh";
 import { wrapText } from "../../graphics/textwrap";
-import { onSettingsStoreChanged } from "../../native/settings-store";
+import { getStringSetting, onSettingsStoreChanged } from "../../native/settings-store";
+import { detectClaudePrompt, type ClaudePrompt } from "./claude-prompt";
+import { decisionKey, paintDecisionBand } from "./decision-band";
+import { DEFAULT_DENSITY, DENSITY_KEY, densityDetailLines, normalizeDensity } from "../../ui/theme/density";
+import { INK } from "../../ui/theme/wayfinding";
 import { clamp } from "../../util/numeric-util";
 import {
   enumSettingMenuItem,
@@ -1035,6 +1039,7 @@ function publishSessionsSnapshot(): void {
           label: sessionLabel(session),
           activeUntilMs: (sessionActivity.get(recencyKey(connectionId, session.socket)) ?? -ACTIVITY_ACTIVE_MS) + ACTIVITY_ACTIVE_MS,
           openGlyph: viewGlyphForSocket(connectionId, session.socket),
+          waiting: isSessionWaiting(connectionId, session.socket),
         })),
       };
     }),
@@ -1436,6 +1441,15 @@ function handleInput(window: TerminalWindow, event: InputEvent, frameId: number)
     handleHubInput(window, event, frameId);
     return;
   }
+  // A live Claude Code prompt takes the touchpad: swipes move its cursor and a
+  // tap confirms (decision-band.ts).
+  const decision = liveDecision(window) ? decisionKey(event.type) : null;
+  if (decision) {
+    const bytes = encodeTerminalKey(decision, window.emulator.applicationCursorKeys());
+    if (bytes !== null) window.client.sendInput(bytes);
+    frameTimings.finishFrame(frameId, "discarded: terminal sent a decision key; the session repaints");
+    return;
+  }
   // View windows: scroll gestures page through scrollback; text input arrives
   // via the separate "text-input" message.
   if (event.type === "scroll-up" || event.type === "scroll-down") {
@@ -1536,6 +1550,8 @@ type HubItem = {
   active?: boolean;
   /** Glyph of the view window showing this session (the number column). */
   openGlyph?: string | null;
+  /** A Claude Code prompt waits in this session's view: a lit tag marks the row. */
+  waiting?: boolean;
   /** The live session this row lists, for the window menu's "Open in new window". */
   sessionRow?: { control: ControlConnection; session: G2MirrorSession };
   onSelect?: () => void;
@@ -1574,7 +1590,7 @@ function hubMenu(window: HubWindow): Menu<HubItem> {
 function drawHubRow({ image, item, x, y, width, height, selected }: MenuDrawArgs<HubItem>): void {
   const font = chromeFont();
   if (item.heading || item.topLevel) {
-    const value = selected ? 255 : item.heading ? 140 : 200;
+    const value = selected ? INK.band : item.heading ? INK.past : INK.primary;
     image.drawText(font, x + HUB_TOP_LEVEL_TEXT_X, y + HUB_ROW_TEXT_INSET, item.label, value);
     if (item.submenu) drawSubmenuIndicator(image, font, x, y, width, height, value);
     return;
@@ -1589,7 +1605,8 @@ function drawHubRow({ image, item, x, y, width, height, selected }: MenuDrawArgs
     openGlyph: item.openGlyph ?? null,
     active: Boolean(item.active),
     phase: hubAnimationPhase,
-    value: selected ? 255 : 200,
+    value: selected ? INK.band : INK.primary,
+    waiting: Boolean(item.waiting),
   });
 }
 
@@ -1840,6 +1857,7 @@ function hubSessionItems(window: HubWindow): HubItem[] {
       items.push({
         label: sessionLabel(session),
         active: isSessionActive(control.config.id, session.socket),
+        waiting: isSessionWaiting(control.config.id, session.socket),
         openGlyph: viewGlyphForSocket(control.config.id, session.socket),
         sessionRow: { control, session },
         onSelect: () => {
@@ -2107,6 +2125,13 @@ function viewWindowIdForSocket(connectionId: string, socket: string): string | n
     if (pending.connectionId === connectionId && pending.socket === socket) return windowId;
   }
   return null;
+}
+
+/** Whether the view showing a session has a Claude Code prompt waiting on it. */
+function isSessionWaiting(connectionId: string, socket: string): boolean {
+  const windowId = viewWindowIdForSocket(connectionId, socket);
+  const view = windowId ? windows.get(windowId) : undefined;
+  return view?.kind === "view" && liveDecision(view) !== null;
 }
 
 /** Focus the window already showing a session; false if it has none. */
@@ -2448,6 +2473,24 @@ function drawGridRow(
   }
 }
 
+/** The live screen's rows, top to bottom. */
+function screenRows(window: ViewWindow): string[] {
+  const length = window.emulator.bufferLength();
+  const rows: string[] = [];
+  for (let index = Math.max(0, length - window.gridRows); index < length; index++) rows.push(window.emulator.lineAt(index));
+  return rows;
+}
+
+/** The Claude Code prompt waiting at the bottom of a followed, attached view, or null. */
+function liveDecision(window: ViewWindow): ClaudePrompt | null {
+  if (!window.receivedData || window.scrollTop !== null || window.client.state().phase !== "attached") return null;
+  return detectClaudePrompt(screenRows(window));
+}
+
+function decisionDetailLines(): number {
+  return densityDetailLines(normalizeDensity(getStringSetting(DENSITY_KEY, DEFAULT_DENSITY)));
+}
+
 function paintView(window: ViewWindow): GrayImage {
   const image = new GrayImage(window.viewportWidth, window.viewportHeight, 0);
   if (!window.receivedData) {
@@ -2480,6 +2523,13 @@ function paintView(window: ViewWindow): GrayImage {
     ? window.viewportHeight - statusBannerHeight
     : null;
 
+  // A waiting Claude Code prompt is the one decision on the screen: it takes
+  // the whole view (decision-band.ts), so the output under it is not drawn.
+  const decision = following ? liveDecision(window) : null;
+  if (decision) {
+    paintDecisionBand(image, { body: chromeFont(), display: getDefaultMediumFont() }, decision, { detailLines: decisionDetailLines() });
+    return image;
+  }
   for (let row = 0; row < rows; row++) {
     const rowY = row * window.cellHeight;
     if (statusBannerY !== null && rowY + window.cellHeight > statusBannerY) continue;
@@ -2491,7 +2541,7 @@ function paintView(window: ViewWindow): GrayImage {
     } else if (absolute >= window.archiveStart) {
       text = window.archive[absolute - window.archiveStart] ?? "";
     }
-    if (text.length) drawGridRow(image, window.font, window.cellWidth, rowY, text, 200);
+    if (text.length) drawGridRow(image, window.font, window.cellWidth, rowY, text, INK.text);
   }
 
   if (!following) {

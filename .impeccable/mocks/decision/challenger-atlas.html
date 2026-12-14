@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--l15:#7dff8a;--l12:#64cc6e;--l9:#4b9953;--l6:#326637;--l3:#19331c}
+*{box-sizing:border-box;margin:0}
+body{width:640px;height:480px;overflow:hidden;background:#000;color:var(--l12);font-family:Anuphan,sans-serif;position:relative}
+.sky{position:absolute;left:22px;top:20px;width:596px;height:300px;border-bottom:1px solid var(--l3)}
+.grid{position:absolute;top:0;bottom:0;border-left:1px dashed var(--l3)}
+.star{position:absolute;border-radius:50%;background:var(--l9)}
+.lbl{position:absolute;font-size:12px;color:var(--l9);font-style:italic}
+.ring{position:absolute;border:1.5px solid var(--l15);border-radius:50%}
+.line{position:absolute;height:1px;background:var(--l6);transform-origin:0 0}
+.q{position:absolute;left:22px;right:22px;top:340px;display:flex;align-items:center;gap:12px}
+.q p{flex:1;font-size:17px;color:var(--l15)}
+.q p small{display:block;font:13px 'JetBrains Mono';color:var(--l9)}
+.btn{padding:6px 14px;border:1.5px solid var(--l9);border-radius:6px;font-size:15px}
+.btn.primary{background:var(--l15);color:#000;border-color:var(--l15)}
+.axis{position:absolute;left:22px;right:22px;top:410px;display:flex;justify-content:space-between;font:12px 'JetBrains Mono';color:var(--l6)}
+.rem{position:absolute;left:22px;top:440px;font-size:14px;color:var(--l9)}
+</style></head><body>
+<div class="sky">
+  <div class="grid" style="left:150px"></div><div class="grid" style="left:300px"></div><div class="grid" style="left:450px"></div>
+  <div class="line" style="left:60px;top:200px;width:160px;transform:rotate(-20deg)"></div>
+  <div class="line" style="left:210px;top:146px;width:200px;transform:rotate(12deg)"></div>
+  <div class="star" style="left:55px;top:195px;width:8px;height:8px"></div><div class="lbl" style="left:40px;top:210px">thai_info.h</div>
+  <div class="star" style="left:205px;top:138px;width:16px;height:16px;background:var(--l12)"></div><div class="lbl" style="left:180px;top:160px">generate_patch.py</div>
+  <div class="star" style="left:300px;top:230px;width:6px;height:6px"></div><div class="lbl" style="left:280px;top:242px">test_rebase.py</div>
+  <div class="star" style="left:404px;top:184px;width:11px;height:11px"></div><div class="lbl" style="left:390px;top:200px">make check</div>
+  <div class="star" style="left:512px;top:72px;width:22px;height:22px;background:var(--l15)"></div><div class="ring" style="left:502px;top:62px;width:42px;height:42px"></div>
+  <div class="lbl" style="left:470px;top:110px;color:var(--l15)">git push?</div>
+</div>
+<div class="q"><p>Push feat/version-and-selftest to origin?<small>even-g2-thai · 12 min session</small></p><span class="btn primary">Allow</span><span class="btn">Deny</span><span class="btn">Reply</span></div>
+<div class="axis"><span>21:35</span><span>21:39</span><span>21:43</span><span>21:47</span></div>
+<div class="rem">22:30 · ส่งสรุปงานให้ทีม</div>
+</body></html>

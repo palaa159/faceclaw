@@ -102,6 +102,7 @@ function settingsEnv(initialUrl = '', initialModel = 'openai-compatible', glasse
       openSettingsSubMenu() {},
     },
     '../font-picker': { uiFontPickerMenuItem: () => ({ label: 'Font' }) },
+    '../density-setting': { densityMenuItem: () => ({ label: 'Density' }) },
     '../notification-filter': { NotificationFilterLayer: class {} },
     '../keyboard-settings': { keyboardSettingsMenuItem: () => ({ label: 'Bluetooth keyboard' }) },
     '../keybinding-settings': { keybindingsMenuItem: () => ({ label: 'Keybindings' }) },

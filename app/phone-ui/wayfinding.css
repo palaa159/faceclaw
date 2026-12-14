@@ -1,0 +1,234 @@
+/*
+ * Wayfinding, this fork's phone look (the glasses side is ui/theme/wayfinding.ts):
+ * an airport sign system. Signage yellow marks what to act on, sign black
+ * carries the type, and section headings are yellow bands. The dark theme is a
+ * departures board: black panels with yellow type. Imported last by app.css so
+ * these rules (scoped under the root view's .ns-root, to outrank app.css's own
+ * rules, which follow its imports; dark rules as .ns-dark.ns-root) win over the stock look without editing it; every colour is one
+ * of the tokens below, written out (NativeScript does not resolve CSS custom
+ * properties on every view, the ActionBar among them). Sign corners are 3.
+ *
+ *   --sign-yellow  #FFCC00  bands, primary actions, the selected choice, board type
+ *   --sign-black   #0B0B0B  type on yellow, tiles, the light theme's ink
+ *   --sign-panel   #1A1A1A  dark panels, the touchpad
+ *   --sign-surface #E6E6E6  light panels and quiet controls
+ *   --sign-rule    #C8C8C8  light separators; --sign-rule-dark #2E2E2E on dark
+ *   --sign-muted   #5A5A5A  secondary text on light; --sign-muted-dark #A6A6A6
+ *   --sign-yellow-mark #E6B800  a mark on a yellow field (the ring pad's strips)
+ */
+
+.ns-root Page {
+  font-family: "ttf/NotoSans-Regular", "NotoSans-Regular", sans-serif;
+  background-color: #ffffff;
+  color: #0b0b0b;
+}
+
+.ns-dark Page,
+Page.ns-dark {
+  background-color: #0b0b0b;
+  color: #e6e6e6;
+}
+
+/* The app bar is the board's header in both themes: sign black with yellow
+ * type. (On a yellow bar the system's white overflow icon would vanish, and
+ * its tint is the Android theme's, not CSS's.) */
+.ns-root ActionBar {
+  background-color: #0b0b0b;
+  color: #ffcc00;
+}
+.ns-root ActionItem,
+.ns-root .action-bar-title {
+  color: #ffcc00;
+}
+.ns-root .action-bar-title {
+  font-family: "ttf/NotoSans-Bold", "NotoSans-Bold", sans-serif;
+}
+.ns-root .action-bar-status {
+  color: #e6e6e6;
+}
+
+.ns-root .h1,
+.ns-root .h2,
+.ns-root .pairing-title,
+.ns-root .settings-form-label {
+  font-family: "ttf/NotoSans-Bold", "NotoSans-Bold", sans-serif;
+}
+.ns-root .h1 {
+  font-size: 34;
+  letter-spacing: -0.01;
+}
+/* Section headings read as yellow sign bands. */
+.ns-root .h2.pairing-section {
+  background-color: #ffcc00;
+  color: #0b0b0b;
+  padding: 6 12;
+  border-radius: 3;
+}
+
+/* The one thing to do next: black with yellow type (yellow with black on dark).
+ * Selectors match the theme's `.ns-android Button` specificity. */
+.ns-android Button.-primary,
+.ns-root Button.-primary {
+  background-color: #0b0b0b;
+  color: #ffcc00;
+  border-radius: 3;
+  font-family: "ttf/NotoSans-Bold", "NotoSans-Bold", sans-serif;
+  android-elevation: 0;
+}
+.ns-dark.ns-root Button.-primary {
+  background-color: #ffcc00;
+  color: #0b0b0b;
+}
+.ns-android Button,
+.ns-root Button {
+  border-radius: 3;
+}
+
+/* Glasses controls: the icon buttons are pictogram tiles. */
+.ns-root .control-button {
+  background-color: #0b0b0b;
+  border-radius: 3;
+  android-elevation: 0;
+}
+.ns-root .control-icon {
+  tint-color: #ffcc00;
+}
+.ns-dark.ns-root .control-button {
+  background-color: #1a1a1a;
+}
+.ns-dark.ns-root .control-icon {
+  tint-color: #ffcc00;
+}
+/* The touchpad is a yellow sign field with black type; on the departures
+ * board, a black panel with yellow type. */
+.ns-root .touchpad {
+  background-color: #ffcc00;
+  border-color: #ffcc00;
+  border-radius: 3;
+}
+.ns-root .pad-focus {
+  color: #0b0b0b;
+  font-family: "ttf/NotoSans-Bold", "NotoSans-Bold", sans-serif;
+}
+.ns-root .pad-focus-asleep,
+.ns-root .pad-wake-hint,
+.ns-root .pad-detail {
+  color: #5a5a5a;
+}
+.ns-root .ring-pad-marking {
+  background-color: #e6b800;
+}
+.ns-dark.ns-root .touchpad {
+  background-color: #1a1a1a;
+  border-color: #2e2e2e;
+}
+.ns-dark.ns-root .pad-focus {
+  color: #ffcc00;
+}
+.ns-dark.ns-root .pad-focus-asleep,
+.ns-dark.ns-root .pad-wake-hint,
+.ns-dark.ns-root .pad-detail {
+  color: #a6a6a6;
+}
+.ns-dark.ns-root .ring-pad-marking {
+  background-color: #2e2e2e;
+}
+
+/* Cards in the device and permission lists: flat sign panels; the chosen one
+ * carries a sign-black edge (yellow on the board). */
+.ns-root .pairing-row {
+  background-color: #ffffff;
+  border-color: #c8c8c8;
+  border-radius: 3;
+}
+.ns-root .pairing-row-selected {
+  background-color: #ffffff;
+  border-color: #0b0b0b;
+  border-width: 2;
+}
+.ns-root .pairing-badge {
+  color: #0b0b0b;
+  background-color: #e6e6e6;
+  border-radius: 3;
+}
+.ns-root .permissions-check {
+  color: #0b0b0b;
+}
+.ns-root .pairing-instructions,
+.ns-root .permissions-description {
+  color: #5a5a5a;
+}
+.ns-dark.ns-root .pairing-row {
+  background-color: #1a1a1a;
+  border-color: #2e2e2e;
+}
+.ns-dark.ns-root .pairing-row-selected {
+  background-color: #1a1a1a;
+  border-color: #ffcc00;
+}
+.ns-dark.ns-root .pairing-badge {
+  color: #ffcc00;
+  background-color: #0b0b0b;
+}
+.ns-dark.ns-root .permissions-check {
+  color: #ffcc00;
+}
+.ns-dark.ns-root .pairing-instructions,
+.ns-dark.ns-root .permissions-description {
+  color: #a6a6a6;
+}
+
+/* Settings: rows on rules, values as quiet panels, the chosen segment lit. */
+.ns-root .settings-form-row {
+  border-bottom-color: #c8c8c8;
+}
+.ns-root .settings-form-value,
+.ns-root .settings-form-hint {
+  color: #5a5a5a;
+}
+.ns-root .settings-form .settings-picker-button,
+.ns-root .settings-form .segment-button {
+  background-color: #e6e6e6;
+  color: #0b0b0b;
+  border-radius: 3;
+}
+.ns-root .settings-form .segment-button-selected {
+  background-color: #0b0b0b;
+  color: #ffcc00;
+}
+.ns-dark.ns-root .settings-form-row {
+  border-bottom-color: #2e2e2e;
+}
+.ns-dark.ns-root .settings-form-value,
+.ns-dark.ns-root .settings-form-hint {
+  color: #a6a6a6;
+}
+.ns-dark.ns-root .settings-form .settings-picker-button,
+.ns-dark.ns-root .settings-form .segment-button {
+  background-color: #1a1a1a;
+  color: #e6e6e6;
+}
+.ns-dark.ns-root .settings-form .segment-button-selected {
+  background-color: #ffcc00;
+  color: #0b0b0b;
+}
+
+.ns-root .footer-link {
+  color: #0b0b0b;
+}
+.ns-dark.ns-root .footer-link {
+  color: #ffcc00;
+}
+
+/* Switches and sliders: black on light, yellow on the board (the thumb is
+ * `color`, the lit track `background-color`). */
+.ns-root .settings-form .settings-form-switch,
+.ns-root .settings-form .settings-form-slider {
+  color: #0b0b0b;
+  background-color: #ffcc00;
+}
+.ns-dark.ns-root .settings-form .settings-form-switch,
+.ns-dark.ns-root .settings-form .settings-form-slider {
+  color: #ffcc00;
+  background-color: #e6b800;
+}

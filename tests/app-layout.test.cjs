@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { INK } = require('../.test-build/app/ui/theme/wayfinding.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -423,7 +424,7 @@ test('on a RayNeo iO a bottom switcher row is 28 rows, and holds the status bar 
     at(status, iconsLeft, iconTop + IO_ICON)], [1, 200, 200, 1]);
   assert.deepEqual([at(status, iconsLeft + IO_ICON, iconTop + 5), at(status, iconsLeft + IO_ICON + 4, iconTop + 5)], [1, 200], 'the second icon, 4px on');
   assert.deepEqual([at(status, trayLeft, top + 1), at(status, trayLeft, top + 2), at(status, trayLeft, top + 25), at(status, trayLeft, top + 26)], [1, 180, 180, 1]);
-  assert.deepEqual([at(status, clockX, top + 8 + 2), at(status, batteryLeft, top + 8 + 2)], [210, 150]);
+  assert.deepEqual([at(status, clockX, top + 8 + 2), at(status, batteryLeft, top + 8 + 2)], [INK.primary, INK.past]);
   // The windows' 24px icons, 2px in from their cells' sides and the row's edges.
   assert.deepEqual([at(row, 31 + 2, 192 + 2), at(row, 31 + 2 + 23, 192 + 2 + 23)], [120, 120]);
   assert.notEqual(at(row, 31 + 2 + 24, 192 + 2 + 12), 120, 'the icon is 24px wide');
@@ -691,6 +692,7 @@ function chromeLayer(g, { notifications = 0, phoneBattery = null, windows = 1, t
     '../menu': { scrollToKeepSelectionVisible: (scroll, selected, visible, count) => Math.min(Math.max(0, count - visible),
       Math.max(0, selected < scroll ? selected : selected >= scroll + visible ? selected - visible + 1 : scroll)) },
     './geometry': g,
+    '../theme/wayfinding': require('../.test-build/app/ui/theme/wayfinding.js'),
   };
   const context = { exports: {}, require: (name) => modules[name] ?? {} };
   vm.runInNewContext(js(read('app/ui/shell/chrome-layer.ts')), context);
@@ -736,7 +738,7 @@ test('a bottom app switcher frames the foreground window\'s content in a rounded
   const [frame] = frames(strip.image);
   assert.deepEqual([strip.x + frame.x, strip.y + frame.y, frame.source.width, frame.source.height, frame.presentation.depth], [31, 105, 578, 262, 0]);
   assert.deepEqual(JSON.parse(JSON.stringify(frame.presentation.displayList.calls)), [{ op: displayList.DrawOp.ROUNDED_RECT, x: 0, y: 0, width: 578, height: 262,
-    radius: 8, background: 0, border: 3, outside: 0, clip: { x: 0, y: 0, width: 578, height: 261 } }]);
+    radius: 8, background: 0, border: 4, outside: 0, clip: { x: 0, y: 0, width: 578, height: 261 } }]);
   // Over a lit screen: the sides just outside the window, the top along the
   // bar's bottom row, the content's corners cut black, its interior left
   // alone, and the bottom row left to the separator.
@@ -744,12 +746,12 @@ test('a bottom app switcher frames the foreground window\'s content in a rounded
   displayList.paintDisplayList(lit, lit.slice(), 640, 480, { displayList: frame.presentation.displayList,
     x: strip.x + frame.x, y: strip.y + frame.y, width: 578, height: 262, depth: 0 });
   const px = (x, y) => lit[y * 640 + x];
-  assert.deepEqual([px(31, 200), px(608, 200), px(300, 105)], [48, 48, 48]);
+  assert.deepEqual([px(31, 200), px(608, 200), px(300, 105)], [INK.rule, INK.rule, INK.rule]);
   assert.deepEqual([px(31, 105), px(32, 106), px(32, 365), px(607, 365)], [0, 0, 0, 0]);
-  assert.deepEqual([px(36, 105), px(300, 200), px(300, 366), px(36, 366)], [48, 255, 255, 255]);
+  assert.deepEqual([px(36, 105), px(300, 200), px(300, 366), px(36, 366)], [INK.rule, 255, 255, 255]);
   const at = (p, x, y) => p.image.pixels[(y - p.y) * p.image.width + x - p.x];
   // The separator is the bottom side, starting where the corner's curve ends.
-  assert.deepEqual([at(strip, 35, 366), at(strip, 36, 366), at(strip, 603, 366), at(strip, 604, 366)], [1, 40, 40, 1]);
+  assert.deepEqual([at(strip, 35, 366), at(strip, 36, 366), at(strip, 603, 366), at(strip, 604, 366)], [1, INK.rule, INK.rule, 1]);
   // The bar's own divider gives way to the frame's top.
   assert.equal(at(bar, 300, 105), 1);
   shellScene.encodeShellScene(parts, g.uiDepth());
@@ -799,8 +801,8 @@ test('the launcher\'s tab lines up with the window frame, whose corner squares t
   assert.deepEqual([chrome.windowIndexAt(31, 380, 3), chrome.windowIndexAt(30, 380, 3), chrome.windowIndexAt(71, 380, 3)], [0, null, 1]);
   // Selected, its tab's outline continues the frame's left side straight
   // down: the corner is square and the content's corner whole.
-  assert.deepEqual([px(31, 360), px(31, 365), px(32, 365)], [48, 48, 255]);
-  assert.deepEqual([at(31, 366), at(31, 370)], [150, 150]);
+  assert.deepEqual([px(31, 360), px(31, 365), px(32, 365)], [INK.rule, INK.rule, 255]);
+  assert.deepEqual([at(31, 366), at(31, 370)], [INK.past, INK.past]);
   // Focused, the tab fills from the side.
   state.focus = 'sidebar';
   ({ at } = paint(chrome));
@@ -809,7 +811,7 @@ test('the launcher\'s tab lines up with the window frame, whose corner squares t
   // starts where its curve ends; the launcher's cell stays at the side.
   state.focus = 'window'; state.selectedIndex = 1;
   ({ px, at } = paint(chrome));
-  assert.deepEqual([px(31, 365), px(32, 365), at(35, 366), at(36, 366)], [0, 0, 1, 40]);
+  assert.deepEqual([px(31, 365), px(32, 365), at(35, 366), at(36, 366)], [0, 0, 1, INK.rule]);
   assert.equal(chrome.windowIndexAt(31, 380, 3), 0);
   // Scrolled past the launcher (more windows than two rows of 14 hold), the
   // cells keep the left chevron's margin.
@@ -860,8 +862,8 @@ test('the switcher row lays out windows, free space, notifications, widgets, bat
   assert.deepEqual([status.x, status.y, status.image.width, status.image.height], [iconsLeft - 2, 367, 608 - iconsLeft + 2, 35]);
   const at = (p, x, y) => p.image.withDrawsBaked().pixels[(y - p.y) * p.image.width + x - p.x];
   // The clock's text runs 8 rows down the top bar's layout, which sits 5 rows into the row.
-  assert.deepEqual([at(status, clockX, 366 + 5 + 8 + 2), at(status, trayLeft, 366 + 5 + 4), at(status, iconsLeft, 366 + 5 + 2)], [210, 180, 200]);
-  assert.equal(at(status, batteryLeft, 366 + 5 + 8 + 2), 150, 'battery label');
+  assert.deepEqual([at(status, clockX, 366 + 5 + 8 + 2), at(status, trayLeft, 366 + 5 + 4), at(status, iconsLeft, 366 + 5 + 2)], [INK.primary, 180, 200]);
+  assert.equal(at(status, batteryLeft, 366 + 5 + 8 + 2), INK.past, 'battery label');
   // Windows take what the status bar leaves; the rest is free space.
   assert.equal(at(row, 40 + 2, 366 + 2), 120, 'first window icon');
   assert.equal(chrome.windowIndexAt(45, 380, 1), 0);
@@ -899,7 +901,7 @@ test('past two rows of windows, they scroll, and notification icons give way to 
   assert.equal(chrome.windowIndexAt(32 + 10 + 3 * 40 + 4, 380, 12), null);
   assert.equal(chrome.windowIndexAt(32 + 10 + 2 * 40 + 4, 420, 12), 5);
   const windowsRight = 608 - 431 - 8;
-  const chevron = row.image.pixels.findIndex((v) => v === 140);
+  const chevron = row.image.pixels.findIndex((v) => v === INK.text);
   assert.deepEqual([chevron % row.image.width + row.x, Math.floor(chevron / row.image.width) + row.y], [windowsRight - 6, 366 + 36 + 18 - 5]);
 });
 
@@ -979,7 +981,7 @@ test('the status bar takes a second row of its own before the windows do', () =>
   assert.deepEqual([status.x, status.y, status.image.height], [608 - 242 - 2, 367, 63]);
   const at = (p, x, y) => p.image.withDrawsBaked().pixels[(y - p.y) * p.image.width + x - p.x];
   assert.deepEqual([at(status, 608 - 228, 371 + 2), at(status, 608 - 242, 371 + 28 + 2), at(status, 608 - 56, 371 + 28 + 8 + 2)],
-    [200, 200, 210]);
+    [200, 200, INK.primary]);
   assert.deepEqual(keysOf(chrome.statusItems()), Array.from({ length: 14 }, (_, i) => `n${i}`));
   // The windows keep one row, against the window.
   assert.equal(chrome.windowIndexAt(45, 380, 3), 0);
@@ -1002,8 +1004,8 @@ test('windows past one row take a second, where a selected one sits in a box', (
   const at = (p, x, y) => p.image.pixels[(y - p.y) * p.image.width + x - p.x];
   // Its selection is a box (as for a sidebar overflow column), and the
   // separator runs unbroken over the first row.
-  assert.deepEqual([at(row, 31, 402 + 18), at(row, 31 + 5, 402 + 7)], [150, 120]);
-  assert.equal(at(row, 50, 366), 40);
+  assert.deepEqual([at(row, 31, 402 + 18), at(row, 31 + 5, 402 + 7)], [INK.past, 120]);
+  assert.equal(at(row, 50, 366), INK.rule);
   // The status rows line up with the window rows.
   assert.equal(status.image.withDrawsBaked().pixels[(366 + 36 + 5 + 2 - status.y) * status.image.width + 608 - 242 - status.x], 200);
 });
@@ -1025,7 +1027,7 @@ test('a popup app switcher shows a box of window icons over the dimmed window wh
   const [frame] = carrier.image.draws.filter((d) => d.presentation?.displayList);
   assert.deepEqual([carrier.x + frame.x, carrier.y + frame.y, frame.presentation.depth], [31, 123, 0]);
   assert.deepEqual(JSON.parse(JSON.stringify(frame.presentation.displayList.calls)), [{ op: displayList.DrawOp.ROUNDED_RECT,
-    x: 0, y: 0, width: 578, height: 261, radius: 8, background: 0, border: 3, outside: 0 }]);
+    x: 0, y: 0, width: 578, height: 261, radius: 8, background: 0, border: 4, outside: 0 }]);
   assert.equal(at(bar, 300, 123), 1);
   // Focused: the box, nearer than the window, last. Its dim rides on the
   // first part, so it dims the windows and none of the chrome.
@@ -1038,17 +1040,17 @@ test('a popup app switcher shows a box of window icons over the dimmed window wh
   // content; 12px padding round the cells and the 12px title line under them.
   let popup = parts[2];
   assert.deepEqual([popup.x, popup.y, popup.image.width, popup.image.height], [184, 210, 272, 86]);
-  assert.equal(at(popup, 184, 210), 72, 'border');
+  assert.equal(at(popup, 184, 210), INK.rule, 'border');
   // The selected (first) cell is filled white around its icon; the others'
   // icons are depth images of their own over the black box.
   assert.deepEqual([at(popup, 252, 240), at(popup, 260, 240), at(popup, 310, 240)], [255, 120, 1]);
   assert.deepEqual(popup.image.draws.filter((d) => d.presentation).map((d) => [popup.x + d.x, popup.y + d.y]), [[304, 227], [352, 227]]);
   // The selected window's title, centred under the icons.
-  assert.equal(at(popup, 184 + (272 - 32) / 2, 222 + 44 + 6 + 2), 210);
+  assert.equal(at(popup, 184 + (272 - 32) / 2, 222 + 44 + 6 + 2), INK.primary);
   assert.deepEqual([chrome.windowIndexAt(260, 240, 3), chrome.windowIndexAt(300, 240, 3), chrome.windowIndexAt(296, 240, 3),
     chrome.windowIndexAt(10, 10, 3)], [0, 1, null, null]);
   // The flat paint shows it too.
-  assert.equal(chrome.paint().pixels[210 * 640 + 184], 72);
+  assert.equal(chrome.paint().pixels[210 * 640 + 184], INK.rule);
   // Many windows scroll, with a chevron at either end of the icons.
   const many = chromeLayer(g, { windows: 20 });
   many.state.focus = 'sidebar';
@@ -1056,7 +1058,7 @@ test('a popup app switcher shows a box of window icons over the dimmed window wh
   popup = many.chrome.paintParts()[2];
   assert.deepEqual([popup.x, popup.image.width], [58, 524]);
   assert.equal(many.chrome.windowIndexAt(90, 240, 20), 6);
-  assert.deepEqual([at(popup, 74, 244), at(popup, 565, 244)], [140, 140]);
+  assert.deepEqual([at(popup, 74, 244), at(popup, 565, 244)], [INK.text, INK.text]);
 });
 
 test('a popup switcher\'s status bar can sit at the bottom, show only in the switcher, or go without the frame', () => {
@@ -1072,21 +1074,21 @@ test('a popup switcher\'s status bar can sit at the bottom, show only in the swi
   state.focus = 'sidebar';
   let [bar, carrier] = chrome.paintParts();
   assert.deepEqual([bar.x, bar.y, bar.image.width, bar.image.height, carrier.y], [32, 96, 576, 28, 96]);
-  assert.equal(at(bar, 300, 123), 40);
+  assert.equal(at(bar, 300, 123), INK.rule);
   // At the bottom, its divider is its first row, and the frame's bottom its last.
   g.settings.statusBarPositionSetting.value = 'bottom';
   [bar] = chrome.paintParts();
-  assert.deepEqual([bar.y, at(bar, 300, 356), at(bar, 300, 383)], [356, 40, 1]);
+  assert.deepEqual([bar.y, at(bar, 300, 356), at(bar, 300, 383)], [356, INK.rule, 1]);
   // Always shown with only the status line, a divider still separates bar and window.
   g.settings.statusBarVisibilitySetting.value = 'always';
   g.settings.windowBorderSetting.value = 'status';
   state.focus = 'window';
   const parts = chrome.paintParts();
   assert.deepEqual(Array.from(parts, (p) => p.shellKey), [2]);
-  assert.deepEqual([parts[0].y, at(parts[0], 300, 356)], [356, 40]);
+  assert.deepEqual([parts[0].y, at(parts[0], 300, 356)], [356, INK.rule]);
   g.settings.statusBarPositionSetting.value = 'top';
   [bar] = chrome.paintParts();
-  assert.deepEqual([bar.y, at(bar, 300, 123)], [96, 40]);
+  assert.deepEqual([bar.y, at(bar, 300, 123)], [96, INK.rule]);
   // With no border the bar is all there is, at either edge.
   g.settings.windowBorderSetting.value = 'none';
   [bar] = chrome.paintParts();
@@ -1112,15 +1114,15 @@ test('a bottom app switcher\'s border can be just the line by the status bar, or
   let [row] = parts;
   assert.equal(frames(parts).length, 0);
   assert.deepEqual([row.x, row.y, row.image.width], [32, 366, 576]);
-  assert.deepEqual([at(row, 32, 366), at(row, 300, 366), at(row, 607, 366)], [40, 40, 40]);
+  assert.deepEqual([at(row, 32, 366), at(row, 300, 366), at(row, 607, 366)], [INK.rule, INK.rule, INK.rule]);
   // The first cell (the launcher's) starts at the row's end, in line with
   // the window's edge, and the selection is still a tab diverting the line.
   assert.deepEqual([chrome.windowIndexAt(31, 380, 2), chrome.windowIndexAt(32, 380, 2), chrome.windowIndexAt(72, 380, 2)], [null, 0, 1]);
-  assert.deepEqual([at(row, 71, 366), at(row, 72, 366), at(row, 90, 366), at(row, 72, 380)], [40, 150, 1, 150]);
+  assert.deepEqual([at(row, 71, 366), at(row, 72, 366), at(row, 90, 366), at(row, 72, 380)], [INK.rule, INK.past, 1, INK.past]);
   // The launcher's own tab runs down the window's edge from the line's start.
   state.selectedIndex = 0;
   [row] = chrome.paintParts();
-  assert.deepEqual([at(row, 32, 366), at(row, 32, 380), at(row, 50, 366), at(row, 68, 366)], [150, 150, 1, 40]);
+  assert.deepEqual([at(row, 32, 366), at(row, 32, 380), at(row, 50, 366), at(row, 68, 366)], [INK.past, INK.past, 1, INK.rule]);
   state.selectedIndex = 1;
   // The flat paint has no frame either.
   assert.equal(chrome.paint().draws.filter((d) => d.presentation?.displayList).length, 0);
@@ -1132,9 +1134,9 @@ test('a bottom app switcher\'s border can be just the line by the status bar, or
   let bar;
   [bar, row] = parts;
   assert.deepEqual([Array.from(parts, (p) => p.shellKey), frames(parts).length], [[2, 1], 0]);
-  assert.deepEqual([at(bar, 32, 105), at(bar, 607, 105)], [40, 40]);
+  assert.deepEqual([at(bar, 32, 105), at(bar, 607, 105)], [INK.rule, INK.rule]);
   assert.deepEqual([at(row, 32, 366), at(row, 300, 366)], [1, 1]);
-  assert.deepEqual([at(row, 90, 366), at(row, 72, 380), at(row, 90, 401)], [150, 150, 150]);
+  assert.deepEqual([at(row, 90, 366), at(row, 72, 380), at(row, 90, 401)], [INK.past, INK.past, INK.past]);
   // Focused, the box fills round the icon.
   state.focus = 'sidebar';
   [, row] = chrome.paintParts();
@@ -1143,11 +1145,11 @@ test('a bottom app switcher\'s border can be just the line by the status bar, or
   // No border: neither line, wherever the status bar is.
   g.settings.windowBorderSetting.value = 'none';
   [bar, row] = chrome.paintParts();
-  assert.deepEqual([at(bar, 300, 105), at(row, 300, 366), at(row, 90, 366)], [1, 1, 150]);
+  assert.deepEqual([at(bar, 300, 105), at(row, 300, 366), at(row, 90, 366)], [1, 1, INK.past]);
   g.settings.statusBarPositionSetting.value = 'bottom';
   parts = chrome.paintParts();
   [row] = parts;
-  assert.deepEqual([frames(parts).length, at(row, 32, 366), at(row, 300, 366), at(row, 90, 366)], [0, 1, 1, 150]);
+  assert.deepEqual([frames(parts).length, at(row, 32, 366), at(row, 300, 366), at(row, 90, 366)], [0, 1, 1, INK.past]);
   assert.deepEqual(g.rect('min'), { x: 32, y: 78, width: 576, height: 288 });
   assert.deepEqual([chrome.windowIndexAt(31, 380, 2), chrome.windowIndexAt(32, 380, 2)], [null, 0]);
   // A Full Screen window's row starts its cells at the screen's edge.
@@ -1161,7 +1163,7 @@ test('a bottom app switcher\'s border can be just the line by the status bar, or
   g.settings.statusBarPositionSetting.value = 'top';
   g.settings.displayLayoutSetting.value = 'fullscreen';
   [bar, row] = chrome.paintParts();
-  assert.deepEqual([at(bar, 300, 27), at(row, 0, 444), at(row, 639, 444)], [40, 40, 40]);
+  assert.deepEqual([at(bar, 300, 27), at(row, 0, 444), at(row, 639, 444)], [INK.rule, INK.rule, INK.rule]);
   // Its cells keep their margin from the row's end.
   assert.deepEqual([chrome.windowIndexAt(7, 460, 2), chrome.windowIndexAt(8, 460, 2)], [null, 0]);
   // Scrolled past the launcher, a row without the frame keeps the left
@@ -1194,24 +1196,24 @@ test('a notification the switcher selects sits in a box, filled with its icon in
   assert.equal(at(status, n1 + 12, iconY - 2), 1);
   assert.deepEqual([at(status, n1 + 5, iconY + 5), at(status, iconsLeft + 5, iconY + 5)], [1, 200]);
   // No window is selected: the separator runs unbroken over the windows.
-  assert.equal(at(row, 50, 366), 40);
+  assert.equal(at(row, 50, 366), INK.rule);
   // Mirror touches find the icons by their boxes, which tile the icons' run.
   const keyAt = (x, y) => chrome.statusItemAt(x, y)?.key ?? null;
   assert.deepEqual([keyAt(n1 + 5, 380), keyAt(n1 - 3, 380), keyAt(iconsLeft - 3, 380), keyAt(n1 + 5, 400)], ['n1', 'n0', null, null]);
   // With its detail view focused instead, the box is an outline round the plain icon.
   state.focus = 'window';
   [, status] = chrome.paintParts();
-  assert.deepEqual([at(status, n1 - 2, iconY + 12), at(status, n1 - 1, iconY + 12), at(status, n1 + 5, iconY + 5)], [150, 1, 200]);
+  assert.deepEqual([at(status, n1 - 2, iconY + 12), at(status, n1 - 1, iconY + 12), at(status, n1 + 5, iconY + 5)], [INK.past, 1, 200]);
   // The first icon's box fits the status bar's surface.
   state.selectedStatusItem = notification('n0');
   [, status] = chrome.paintParts();
-  assert.equal(at(status, iconsLeft - 2, iconY + 12), 150);
+  assert.equal(at(status, iconsLeft - 2, iconY + 12), INK.past);
   // In the top bar (the status bar's default place) likewise; barTop=78.
   g.settings.statusBarPositionSetting.value = 'top';
   const [bar] = chrome.paintParts();
   const barIconsLeft = 32 + 10 + 56 + 16;
   assert.deepEqual(keysOf(chrome.statusItems()), ['n0', 'n1', 'n2']);
-  assert.deepEqual([at(bar, barIconsLeft - 2, 78 + 14), at(bar, barIconsLeft + 5, 78 + 7)], [150, 200]);
+  assert.deepEqual([at(bar, barIconsLeft - 2, 78 + 14), at(bar, barIconsLeft + 5, 78 + 7)], [INK.past, 200]);
   assert.equal(keyAt(barIconsLeft + 30, 78 + 10), 'n1');
 });
 
@@ -1251,14 +1253,14 @@ test('an app widget the switcher selects sits in a box as a notification does, a
   // With its window focused instead, an outline round the plain widget.
   state.focus = 'window';
   [, status] = chrome.paintParts();
-  assert.deepEqual([at(status, wideLeft - 2, 366 + 5 + 14), at(status, wideLeft + 2, wideTop + 2)], [150, 16]);
+  assert.deepEqual([at(status, wideLeft - 2, 366 + 5 + 14), at(status, wideLeft + 2, wideTop + 2)], [INK.past, 16]);
   // In the top bar likewise, the notifications still before the widgets
   // though drawn after them; barTop=78.
   g.settings.statusBarPositionSetting.value = 'top';
   const [bar] = chrome.paintParts();
   assert.deepEqual(Array.from(chrome.statusItems(), (item) => item.key), ['n0', 'n1', 'nightscout', 'timer']);
   const barWideLeft = 608 - 10 - 12 - 10 - 30;
-  assert.deepEqual([at(bar, barWideLeft - 2, 78 + 14), at(bar, barWideLeft + 2, 78 + 6)], [150, 16]);
+  assert.deepEqual([at(bar, barWideLeft - 2, 78 + 14), at(bar, barWideLeft + 2, 78 + 6)], [INK.past, 16]);
 });
 
 test('with the selection out on a notification, the windows stay scrolled as they were', () => {

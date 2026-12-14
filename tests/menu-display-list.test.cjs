@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const ts=require('typescript');
 const graphics=require('../.test-build/app/graphics/image.js');
+const theme=require('../.test-build/app/ui/theme/wayfinding.js');
 const planes=require('../.test-build/app/graphics/plane.js');
 const wire=require('../.test-build/app/graphics/presentation-wire.js');
 const {encodeShellScene}=require('../.test-build/app/graphics/shell-scene.js');
@@ -15,10 +16,10 @@ function load(file,modules) {
 const font={lineHeight:12,ascent:10,descent:2,measureText:text=>text.length*4,
   drawText:(image,x,y,text,value)=>{for(let i=0;i<text.length;i++) image.fillRect(x+i*4,y+2,2,6,value);}};
 const menuCore=load('app/ui/menu-core.ts',{
-  '../graphics/image':graphics,'./menu-highlight-motion': require('../.test-build/app/ui/menu-highlight-motion.js'), '../graphics/menu-scroll-list': require('../.test-build/app/graphics/menu-scroll-list.js'), './menu-scroll-motion': require('../.test-build/app/ui/menu-scroll-motion.js'), '../graphics/draw-expression': require('../.test-build/app/graphics/draw-expression.js'),
+  './theme/wayfinding': require('../.test-build/app/ui/theme/wayfinding.js'), '../graphics/image':graphics,'./menu-highlight-motion': require('../.test-build/app/ui/menu-highlight-motion.js'), '../graphics/menu-scroll-list': require('../.test-build/app/graphics/menu-scroll-list.js'), './menu-scroll-motion': require('../.test-build/app/ui/menu-scroll-motion.js'), '../graphics/draw-expression': require('../.test-build/app/graphics/draw-expression.js'),
 });
 const {MenuLayer,TextPageLayer,menuHeadingItem}=load('app/ui/menu.ts',{
-  './menu-animation-pref': require('../.test-build/app/ui/menu-animation-pref.js'), './animation-speed': require('../.test-build/app/ui/animation-speed.js'), '../native/settings-store': { getStringSetting: (_key, fallback) => fallback }, '../graphics/screen-size': { screenWidth: () => 640, screenHeight: () => 480 },
+  './theme/wayfinding': require('../.test-build/app/ui/theme/wayfinding.js'), './menu-animation-pref': require('../.test-build/app/ui/menu-animation-pref.js'), './animation-speed': require('../.test-build/app/ui/animation-speed.js'), '../native/settings-store': { getStringSetting: (_key, fallback) => fallback }, '../graphics/screen-size': { screenWidth: () => 640, screenHeight: () => 480 },
   '../graphics/image':graphics,'../graphics/textwrap':{wrapText:(_font,text)=>text.split('\n')},'../graphics/ui-fonts':{getDefaultSmallFont:()=>font},
   '../util/numeric-util':{clamp:(n,a,b)=>Math.max(a,Math.min(b,n))},'./gestures':{},
   './menu-highlight-motion': require('../.test-build/app/ui/menu-highlight-motion.js'), '../graphics/menu-scroll-list': require('../.test-build/app/graphics/menu-scroll-list.js'), './menu-scroll-motion': require('../.test-build/app/ui/menu-scroll-motion.js'), '../graphics/draw-expression': require('../.test-build/app/graphics/draw-expression.js'),
@@ -32,7 +33,7 @@ function menu() {
 }
 test('menu draws the selected text in place under a retained rounded highlight',async()=>{
   const m=menu(),image=m.paint(),row=image.draws.find(d=>d.presentation);
-  assert.equal(row.presentation.depth,0);assert.equal(row.presentation.displayList.calls[0].radius,8);
+  assert.equal(row.presentation.depth,0);assert.equal(row.presentation.displayList.calls[0].radius,theme.SIGN_RADIUS);
   assert.deepEqual(row.presentation.displayList.resources,[]);assert.ok(image.withDrawsBaked(false).pixels.some(v=>v===255));
   const flat=planes.flattenPlanesWithDraws([{image,x:0,y:0}]);
   const records=wire.presentationRecords(prepareFrameDraws(flat.draws));assert.equal(records.length,1);
@@ -120,7 +121,7 @@ test('heading rows label a section and are never selected',async()=>{
   const image=paint().withDrawsBaked(false),inkAt=y=>{const xs=[];for(let x=0;x<120;x++) if(image.pixels[y*120+x]>=8) xs.push([x,image.pixels[y*120+x]]);return xs;};
   const heading=inkAt(8+4+2),unselected=inkAt(8+20+4+2);
   assert.equal(heading[0][0],unselected[0][0]);
-  assert.ok(heading.every(([,value])=>value===90));assert.ok(unselected.every(([,value])=>value===200));
+  assert.ok(heading.every(([,value])=>value===theme.INK.past));assert.ok(unselected.every(([,value])=>value===theme.INK.primary));
   assert.equal(heading.length,'FIRST'.length*2);
 });
 test('text page paints at the stack size, not the lens size',()=>{
@@ -141,6 +142,7 @@ test('system menu bridge shifts its surface and selected row together by +4',()=
 test('unselected sidebar icons retain -2 depth through shell cropping, including attention badges',()=>{
   const shellScene=require('../.test-build/app/graphics/shell-scene.js');
   const {ShellChromeLayer}=load('app/ui/shell/chrome-layer.ts',{
+    '../theme/wayfinding':theme,
     '../../graphics/shell-scene':shellScene,'../../graphics/image':graphics,'../../graphics/display-list':require('../.test-build/app/graphics/display-list.js'),
     '../../graphics/screen-size':{isRayNeoIoConfigured:()=>false},
     '../../graphics/ui-fonts':{getDefaultSmallFont:()=>font,getDefaultMediumFont:()=>font},

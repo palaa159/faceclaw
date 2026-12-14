@@ -61,14 +61,14 @@ function loadIconGrid({ lastInputWasWatch = false, rayNeoIo = false } = {}) {
     './metrics': metrics,
   };
   const menu = load('app/ui/menu.ts', {
-    ...common, './layers': {},
+    './theme/wayfinding': require('../.test-build/app/ui/theme/wayfinding.js'), ...common, './layers': {},
     './menu-animation-pref': build('ui/menu-animation-pref'),
     './animation-speed': build('ui/animation-speed'),
     '../native/settings-store': { getStringSetting: (_key, fallback) => fallback },
     '../graphics/screen-size': { screenWidth: () => 640, screenHeight: () => 480 },
   });
   const grid = load('app/ui/icon-grid.ts', {
-    ...common,
+    ...common, './theme/wayfinding': require('../.test-build/app/ui/theme/wayfinding.js'),
     '../graphics/screen-size': { isRayNeoIoConfigured: () => rayNeoIo },
     '../graphics/draw-expression': build('graphics/draw-expression'),
     '../graphics/display-list': build('graphics/display-list'),

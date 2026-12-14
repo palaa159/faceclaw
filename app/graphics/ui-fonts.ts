@@ -73,8 +73,13 @@ export function parseFontSelection(raw: string): UiFontSelection | null {
   return null;
 }
 
-/** The default UI font's size, and the RayNeo iO's, whose 540x220 screen fits fewer rows. */
-const DEFAULT_UI_FONT_SIZE = 16;
+/**
+ * The default UI font's size, and the RayNeo iO's, whose 540x220 screen fits
+ * fewer rows. Noto Sans's line box is 1.36em (room for Thai and Vietnamese
+ * marks), so 14px keeps lines inside SMALL_FONT_MAX_LINE_HEIGHT, the footprint
+ * Roboto had at 16px.
+ */
+const DEFAULT_UI_FONT_SIZE = 14;
 const RAYNEO_IO_DEFAULT_UI_FONT_SIZE = 12;
 
 /**
@@ -86,9 +91,13 @@ export function defaultUiFontSize(): number {
   return isRayNeoIoConfigured() ? RAYNEO_IO_DEFAULT_UI_FONT_SIZE : DEFAULT_UI_FONT_SIZE;
 }
 
-/** Default UI font when the user has never picked one: Roboto Light at the default size. */
+/**
+ * Default UI font when the user has never picked one: Noto Sans Regular at the
+ * default size. Wayfinding's sign face (ui/theme/wayfinding.ts); Android
+ * draws Thai from its system Noto Sans Thai, so both scripts match.
+ */
 function defaultUiFont(): UiFontSelection {
-  return { kind: "ttf", file: "Roboto-Light.ttf", size: defaultUiFontSize() };
+  return { kind: "ttf", file: "NotoSans-Regular.ttf", size: defaultUiFontSize() };
 }
 
 export function getUiFontSelection(): UiFontSelection {

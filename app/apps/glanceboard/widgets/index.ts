@@ -3,6 +3,7 @@ import { CalendarWidget } from "./calendar-widget";
 import { CompassWidget } from "./compass-widget";
 import { evenCardWidgetDefinition } from "./even-card-widget";
 import { MusicWidget, musicSettingsMenuItems } from "./music-widget";
+import { NextUpWidget } from "./next-up-widget";
 import { NightscoutWidget } from "./nightscout-widget";
 import { SystemCardWidget, systemCardSettingsMenuItems } from "./system-card";
 import { T3CodeWidget } from "./t3code-widget";
@@ -12,6 +13,7 @@ import { HealthWidget } from "./health-widget";
 /** The Glanceboard's own widgets. An installed EvenHub app's card is a widget too, found by findGlanceWidget. */
 export const GLANCE_WIDGETS: readonly GlanceWidgetDefinition[] = [
   { id: "system-card", label: "System card", settingsMenuItems: systemCardSettingsMenuItems, create: () => new SystemCardWidget() },
+  { id: "next-up", label: "Next up", create: () => new NextUpWidget() },
   { id: "calendar", label: "Calendar", tall: true, create: () => new CalendarWidget() },
   { id: "terminal", label: "Terminal", tall: true, create: () => new TerminalWidget() },
   { id: "t3code", label: "T3 Code", tall: true, create: () => new T3CodeWidget() },

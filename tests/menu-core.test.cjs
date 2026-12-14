@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { Menu } = require('../.test-build/app/ui/menu-core.js');
 const { GrayImage } = require('../.test-build/app/graphics/image.js');
+const { INK, SIGN_RADIUS, SELECTION_MARKER, SELECTION_WASH } = require('../.test-build/app/ui/theme/wayfinding.js');
 
 /** A menu of string items whose draw callback records every row it paints. */
 function stringMenu(overrides = {}) {
@@ -254,14 +255,26 @@ test('the highlight is a replayed box over the selected row, drawn in place', ()
   assert.equal(selection.x, 10);
   assert.equal(selection.y, 5);
   const box = (draw) => draw.presentation.displayList.calls;
-  assert.equal(box(selection).length, 1, 'the box alone: the row is in the pixels');
-  assert.equal(box(selection)[0].radius, 8);
-  assert.equal(box(selection)[0].background, 1, 'MENU_HIGHLIGHT_FILL as a level');
-  assert.equal(box(selection)[0].border, 3, 'MENU_HIGHLIGHT_STROKE as a level');
+  const calls = box(selection);
+  assert.equal(calls[0].radius, SIGN_RADIUS, 'sign corners');
+  assert.equal(calls[0].background, 1, 'SELECTION_WASH as a level');
+  assert.equal(calls[0].border, 4, 'INK.rule as a level');
+  // The rest trace the arrow at the box's left: lit lines, inside the row.
+  const arrow = calls.slice(1);
+  assert.equal(arrow.length, 2 * SELECTION_MARKER.strokes, 'two lines per stroke');
+  for (const line of arrow) {
+    assert.equal(line.op, 10, 'LINE');
+    assert.equal(line.color, 15, 'lit when focused');
+    for (const x of [line.x0, line.x1]) assert.ok(x >= SELECTION_MARKER.inset && x <= SELECTION_MARKER.inset + SELECTION_MARKER.strokes + SELECTION_MARKER.depth);
+    for (const y of [line.y0, line.y1]) assert.ok(y >= 0 && y <= 20);
+  }
+  assert.equal(arrow[0].x1 - arrow[0].x0, SELECTION_MARKER.depth, 'it points right');
   assert.deepEqual(selection.presentation.displayList.resources, []);
   const unfocused = new GrayImage(100, 100);
   stringMenu().menu.paint(unfocused, { x: 0, y: 0, width: 50, height: 50 }, false);
-  assert.equal(box(unfocused.draws.find((d) => d.presentation))[0].background, 0);
+  const dim = box(unfocused.draws.find((d) => d.presentation));
+  assert.equal(dim[0].background, 0);
+  assert.equal(dim[1].color, 7, 'the arrow steps down to past ink');
   const plain = new GrayImage(100, 100);
   stringMenu({ highlight: false }).menu.paint(plain, { x: 0, y: 0, width: 50, height: 50 }, true);
   assert.equal(plain.draws.some((d) => d.presentation), false);
@@ -282,14 +295,14 @@ test('the scrollbar tracks the pixel scroll fraction', () => {
   paint();
   image.clear();
   menu.drawScrollbar(image, 95, 5, 60);
-  assert.equal(image.getPixel(95, 5), 120, 'thumb at the top');
-  assert.equal(image.getPixel(95, 60), 30, 'track below it');
+  assert.equal(image.getPixel(95, 5), INK.past, 'thumb at the top');
+  assert.equal(image.getPixel(95, 60), SELECTION_WASH, 'track below it');
   menu.select(4);
   paint();
   image.clear();
   menu.drawScrollbar(image, 95, 5, 60);
-  assert.equal(image.getPixel(95, 5), 30);
-  assert.equal(image.getPixel(95, 64), 120, 'thumb at the bottom');
+  assert.equal(image.getPixel(95, 5), SELECTION_WASH);
+  assert.equal(image.getPixel(95, 64), INK.past, 'thumb at the bottom');
   const short = stringMenu({ items: ['a'] });
   short.paint();
   short.image.clear();

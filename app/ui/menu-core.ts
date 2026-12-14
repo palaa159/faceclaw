@@ -4,12 +4,13 @@ import { menuScrollList, slidingHighlightY, type MenuScrollHighlight } from "../
 import type { InputEvent } from "./gestures";
 import { MenuHighlightMotion } from "./menu-highlight-motion";
 import { MenuScrollMotion, scrollOffsetExpression, type MenuScrollAnimation } from "./menu-scroll-motion";
+import { INK, SELECTION_MARKER, SELECTION_WASH, SIGN_RADIUS } from "./theme/wayfinding";
 
-/** Selected-row fill while the menu owns input; the outline alone marks an unfocused menu's selection. */
-export const MENU_HIGHLIGHT_FILL = 15;
-export const MENU_HIGHLIGHT_STROKE = 45;
-const SCROLLBAR_TRACK_VALUE = 30;
-const SCROLLBAR_THUMB_VALUE = 120;
+/** Selected-row wash while the menu owns input; outline and a dimmed marker mark an unfocused menu's selection. */
+export const MENU_HIGHLIGHT_FILL = SELECTION_WASH;
+export const MENU_HIGHLIGHT_STROKE = INK.rule;
+const SCROLLBAR_TRACK_VALUE = SELECTION_WASH;
+const SCROLLBAR_THUMB_VALUE = INK.past;
 const SCROLLBAR_WIDTH = 3;
 const SCROLLBAR_MIN_THUMB = 8;
 /** Largest packed scroll strip, in bytes: the firmware's per-resource limit. */
@@ -276,16 +277,17 @@ export class Menu<T> {
       // The box goes over the row's pixels; its fill max-blends with them.
       const animation = this.motion.paint(index, this.scrollY, box.x, rowY, box.width, height, now, !!strip);
       const background = focused ? MENU_HIGHLIGHT_FILL : 0;
+      const marker = focused ? SELECTION_MARKER.focused : SELECTION_MARKER.unfocused;
       if (strip && scroll) {
         // The strip holds this row too, and carries the box.
         let y = slidingHighlightY(top, animation, scroll.startedAt);
         // A bounce carries the highlight with its row.
         if (scroll.peak !== undefined) y = y.add(E.i32(scroll.to)).sub(scrollOffsetExpression(scroll));
-        scrollHighlight = { y, width: box.width, height, radius: highlight?.radius ?? 8,
-          background, border: MENU_HIGHLIGHT_STROKE };
+        scrollHighlight = { y, width: box.width, height, radius: highlight?.radius ?? SIGN_RADIUS,
+          background, border: MENU_HIGHLIGHT_STROKE, marker };
       } else {
         image.drawMenuHighlight(box.x, rowY, box.width, height, background, MENU_HIGHLIGHT_STROKE,
-          highlight?.radius ?? 8, animation);
+          highlight?.radius ?? SIGN_RADIUS, animation, marker);
       }
     }
     // The rows painted above stay underneath: once the animation ends, the

@@ -102,7 +102,7 @@ function load(file, deps) {
 function loadMenu(speed = 'normal') {
   const font = { lineHeight: 12, ascent: 9, descent: 3, measureText: (text) => text.length * 6, drawText() {} };
   return load('app/ui/menu.ts', {
-    '../graphics/image': build('graphics/image'), '../graphics/textwrap': build('graphics/textwrap'),
+    './theme/wayfinding': require('../.test-build/app/ui/theme/wayfinding.js'), '../graphics/image': build('graphics/image'), '../graphics/textwrap': build('graphics/textwrap'),
     '../graphics/ui-fonts': { getDefaultSmallFont: () => font }, '../graphics/screen-size': { screenWidth: () => 640, screenHeight: () => 480 },
     '../native/settings-store': { getStringSetting: () => speed }, '../util/numeric-util': build('util/numeric-util'),
     './animation-speed': build('ui/animation-speed'), './layers': {}, './menu-animation-pref': build('ui/menu-animation-pref'),

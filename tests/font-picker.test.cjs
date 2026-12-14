@@ -23,13 +23,14 @@ const bdf = (size) => BdfFont.parse(fs.readFileSync(path.join(__dirname, `../app
 const font = bdf(14);
 const textwrap = load('app/graphics/textwrap.ts', { './thai-text': require('../.test-build/app/graphics/thai-text.js') });
 const coreDeps = {
+  './theme/wayfinding': require('../.test-build/app/ui/theme/wayfinding.js'), 
   '../graphics/image': graphics, './menu-highlight-motion': build('ui/menu-highlight-motion'),
   '../graphics/menu-scroll-list': build('graphics/menu-scroll-list'), './menu-scroll-motion': build('ui/menu-scroll-motion'),
   '../graphics/draw-expression': build('graphics/draw-expression'),
 };
 const menuCore = load('app/ui/menu-core.ts', coreDeps);
 const menu = load('app/ui/menu.ts', {
-  ...coreDeps, './menu-animation-pref': build('ui/menu-animation-pref'), './animation-speed': build('ui/animation-speed'),
+  './theme/wayfinding': require('../.test-build/app/ui/theme/wayfinding.js'), ...coreDeps, './menu-animation-pref': build('ui/menu-animation-pref'), './animation-speed': build('ui/animation-speed'),
   '../native/settings-store': { getStringSetting: (_key, fallback) => fallback },
   '../graphics/screen-size': { screenWidth: () => 540, screenHeight: () => 220 },
   '../graphics/textwrap': textwrap, '../graphics/ui-fonts': { getDefaultSmallFont: () => font },
