@@ -87,10 +87,11 @@ function stubFont() {
   return font;
 }
 
-function launcher({ speed = 'normal', folders = { app03: 'AAA', app04: 'AAA', app05: 'AAA' }, watch = false } = {}) {
+function launcher({ speed = 'normal', folders = { app03: 'AAA', app04: 'AAA', app05: 'AAA' }, watch = false, layout = 'grid', usage = null, appState } = {}) {
   const clock = { now: 1000 };
   const font = stubFont();
-  const settings = new Map([['display.menuAnimationSpeed', speed], ['launcher.folders', JSON.stringify(folders)]]);
+  const settings = new Map([['display.menuAnimationSpeed', speed], ['launcher.folders', JSON.stringify(folders)], ['launcher.layout', layout]]);
+  if (usage) settings.set('launcher.usage', JSON.stringify(usage));
   const listeners = [];
   const state = { replayable: true, launched: [], yielded: 0, renders: 0, stack: null };
   const store = {
@@ -135,7 +136,7 @@ function launcher({ speed = 'normal', folders = { app03: 'AAA', app04: 'AAA', ap
   const apps = Array.from({ length: 12 }, (_, i) => ({ appId: `app${String(i).padStart(2, '0')}`, label: `App${String(i).padStart(2, '0')}`, icon: 'box' }));
   createLauncherWindow({
     actions: {}, apps: () => apps, launchApp: async (appId) => { state.launched.push(appId); }, uninstallApp: async () => {},
-    submitFrame: async () => {}, setSurfaceVisible: () => {},
+    submitFrame: async () => {}, setSurfaceVisible: () => {}, appState,
   });
   const stack = state.stack;
   /** Paint the window at `at`: its planes, flattened as submitted, and the display lists that go over them. */
@@ -166,7 +167,7 @@ function launcher({ speed = 'normal', folders = { app03: 'AAA', app04: 'AAA', ap
     await input(ring('scroll-up'), at);
     await input(ring('click'), at);
   };
-  return { state, stack, paint, shown, plane, input, openFolder, clock, DrawOp, folderStore, listeners };
+  return { state, stack, paint, shown, plane, input, openFolder, clock, DrawOp, folderStore, listeners, settings, store };
 }
 
 /** The bounds of the folder panel in a frame: where its one-pixel border (gray 72) is. */
@@ -321,4 +322,98 @@ test('the watch lands on a single app in a folder, and left from its first colum
   await l.input(watch('swipe-left'), 3000);
   assert.equal(l.stack.isAtBase(), true);
   assert.equal(l.state.yielded, 0);
+});
+
+// ---- the list layout (temple touchpads: swipe moves a row, tap opens, double tap backs out) ----
+
+
+test('the list is the default layout, and one tap launches the app under the cursor', async () => {
+  const l = launcher({ layout: undefined, folders: {} });
+  l.settings.delete('launcher.layout');
+  l.paint(1000);
+  await l.input(ring('click'), 1000);
+  // Grid would need two taps (row, then cell); the list launches on the first.
+  assert.deepEqual(l.state.launched, ['app00']);
+});
+
+test('list: swipes move one row; a folder opens in place and a double tap backs out to its row', async () => {
+  const l = launcher({ layout: 'list', folders: { app03: 'AAA', app04: 'AAA' } });
+  l.paint(1000);
+  // Top level, alphabetical while nothing has been launched: AAA (folder) first, then App00...
+  await l.input(ring('click'), 1000);
+  assert.deepEqual(l.state.launched, [], 'opening a folder launches nothing');
+  await l.input(ring('scroll-down'), 1000);
+  await l.input(ring('click'), 1000);
+  assert.deepEqual(l.state.launched, ['app04'], 'second row inside the folder');
+  // Launching closed the folder; the cursor is back on its row at the top level.
+  await l.input(ring('scroll-down'), 1000);
+  await l.input(ring('click'), 1000);
+  assert.equal(l.state.launched.at(-1), 'app00');
+  // Into the folder and straight back out: still on the folder's row.
+  await l.input(ring('scroll-up'), 1000);
+  await l.input(ring('click'), 1000);
+  await l.input(ring('double-click'), 1000);
+  assert.equal(l.state.yielded, 0);
+  await l.input(ring('scroll-down'), 1000);
+  await l.input(ring('click'), 1000);
+  assert.equal(l.state.launched.at(-1), 'app00');
+  // At the top level a double tap yields to the sidebar.
+  await l.input(ring('double-click'), 1000);
+  assert.equal(l.state.yielded, 1);
+});
+
+test('list: most-used apps come first, and launches are counted', async () => {
+  const l = launcher({ layout: 'list', folders: {}, usage: { app07: 5, app02: 9 } });
+  l.paint(1000);
+  await l.input(ring('click'), 1000);
+  await l.input(ring('scroll-down'), 1000);
+  await l.input(ring('click'), 1000);
+  assert.deepEqual(l.state.launched, ['app02', 'app07']);
+  assert.deepEqual(JSON.parse(l.settings.get('launcher.usage')), { app07: 6, app02: 10 });
+});
+
+test('list: the selection stays on the same app when a launch reorders the rows', async () => {
+  const l = launcher({ layout: 'list', folders: {}, usage: { app00: 1 } });
+  l.paint(1000);
+  // app01 is second; launching it twice makes it first, and the cursor follows it.
+  await l.input(ring('scroll-down'), 1000);
+  await l.input(ring('click'), 1000);
+  await l.input(ring('click'), 1000);
+  l.paint(1000);
+  await l.input(ring('click'), 1000);
+  assert.deepEqual(l.state.launched, ['app01', 'app01', 'app01']);
+});
+
+test('list: the watch\'s swipes fall back to the same moves', async () => {
+  const l = launcher({ layout: 'list', folders: {}, watch: true });
+  l.paint(1000);
+  await l.input({ type: 'swipe-down', source: 'watch' }, 1000);
+  await l.input({ type: 'swipe-right', source: 'watch' }, 1000);
+  assert.deepEqual(l.state.launched, ['app01']);
+  await l.input({ type: 'swipe-left', source: 'watch' }, 1000);
+  assert.equal(l.state.yielded, 1);
+});
+
+test('list: a waiting app shows a lit tag; switching to grid closes nothing and brings the grid back', async () => {
+  const l = launcher({ layout: 'list', folders: {}, appState: (appId) => appId === 'app00' ? 'waiting' : appId === 'app01' ? 'open' : null });
+  const frame = l.paint(1000);
+  // The tag is the only band-lit fill on the list.
+  const lit = Array.from(frame.image.pixels).filter((value) => value === 255).length;
+  assert.ok(lit > 0, 'the Waiting tag is lit');
+  l.store.setStringSetting('launcher.layout', 'grid');
+  l.paint(1000);
+  // Grid: the first tap picks a row, the second opens the cell.
+  await l.input(ring('click'), 1000);
+  assert.deepEqual(l.state.launched, []);
+  await l.input(ring('click'), 1000);
+  assert.equal(l.state.launched.length, 1);
+});
+
+test('list: malformed launch counts read as none, and the list falls back to alphabetical', async () => {
+  const l = launcher({ layout: 'list', folders: {} });
+  l.settings.set('launcher.usage', '{not json');
+  l.paint(1000);
+  await l.input(ring('click'), 1000);
+  assert.deepEqual(l.state.launched, ['app00']);
+  assert.deepEqual(JSON.parse(l.settings.get('launcher.usage')), { app00: 1 });
 });

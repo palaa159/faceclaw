@@ -15,6 +15,7 @@ import { MenuHighlightMotion, type MenuHighlightAnimation } from "./menu-highlig
 import { MenuScrollMotion, scrollOffsetExpression, type MenuScrollAnimation } from "./menu-scroll-motion";
 import { iconGridMinRowHeight } from "./metrics";
 import { shell } from "./shell/shell";
+import { SIGN_RADIUS } from "./theme/wayfinding";
 
 /**
  * Side of a grid cell's icon square: on the G2, and on a RayNeo iO, where
@@ -383,14 +384,14 @@ export class IconGrid<T> {
     if (row.kind === "wide") {
       const textY = y + wideTextOffset(rowH, font);
       return { key: row.firstIndex, x: box.x + WIDE_TEXT_X - 6, y: textY - 2,
-        width: box.width - 2 * WIDE_TEXT_X + 12, height: font.lineHeight + 4, radius: 4 };
+        width: box.width - 2 * WIDE_TEXT_X + 12, height: font.lineHeight + 4, radius: SIGN_RADIUS };
     }
     const insetY = HIGHLIGHT_INSET_Y;
     if (this.mode === "item" || (!focused && shell.lastInputWasWatch())) {
       return { key: row.firstIndex + this.selectedCol, x: Math.round(box.x + this.selectedCol * colW) + 6, y: y + insetY,
-        width: Math.round(colW) - 12, height: rowH - 2 * insetY, radius: 6 };
+        width: Math.round(colW) - 12, height: rowH - 2 * insetY, radius: SIGN_RADIUS };
     }
-    return { key: -1 - this.selectedRow, x: box.x, y: y + insetY, width: box.width, height: rowH - 2 * insetY, radius: 6 };
+    return { key: -1 - this.selectedRow, x: box.x, y: y + insetY, width: box.width, height: rowH - 2 * insetY, radius: SIGN_RADIUS };
   }
 
   /**

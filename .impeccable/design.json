@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T00:00:00Z",
+  "title": "Design System: Faceclaw (Wayfinding)",
+  "extensions": {
+    "colorMeta": {
+      "lens-band": { "role": "primary", "displayName": "Band", "canonical": "gray8 255 (lens level 15)", "tonalRamp": ["#010101", "#101010", "#404040", "#707070", "#B0B0B0", "#E0E0E0", "#F0F0F0", "#FFFFFF"] },
+      "lens-primary": { "role": "neutral", "displayName": "Primary", "canonical": "gray8 224 (lens level 14)", "tonalRamp": ["#010101", "#101010", "#404040", "#707070", "#B0B0B0", "#E0E0E0", "#F0F0F0", "#FFFFFF"] },
+      "lens-text": { "role": "neutral", "displayName": "Text", "canonical": "gray8 176 (lens level 11)", "tonalRamp": ["#010101", "#101010", "#404040", "#707070", "#B0B0B0", "#E0E0E0", "#F0F0F0", "#FFFFFF"] },
+      "lens-past": { "role": "neutral", "displayName": "Past", "canonical": "gray8 112 (lens level 7)", "tonalRamp": ["#010101", "#101010", "#404040", "#707070", "#B0B0B0", "#E0E0E0", "#F0F0F0", "#FFFFFF"] },
+      "lens-rule": { "role": "neutral", "displayName": "Rule", "canonical": "gray8 64 (lens level 4)", "tonalRamp": ["#010101", "#101010", "#404040", "#707070", "#B0B0B0", "#E0E0E0", "#F0F0F0", "#FFFFFF"] },
+      "lens-wash": { "role": "neutral", "displayName": "Wash", "canonical": "gray8 16 (lens level 1)", "tonalRamp": ["#010101", "#101010", "#404040", "#707070", "#B0B0B0", "#E0E0E0", "#F0F0F0", "#FFFFFF"] },
+      "lens-cut-out": { "role": "neutral", "displayName": "Cut-Out", "canonical": "gray8 1 (opaque black; 0 is transparent on color-key surfaces)", "tonalRamp": ["#010101", "#101010", "#404040", "#707070", "#B0B0B0", "#E0E0E0", "#F0F0F0", "#FFFFFF"] },
+      "sign-yellow": { "role": "primary", "displayName": "Signage Yellow", "canonical": "#FFCC00", "tonalRamp": ["#332900", "#574600", "#7A6200", "#A38300", "#E6B800", "#FFCC00", "#FFE066", "#FFF2B8"] },
+      "sign-yellow-mark": { "role": "primary", "displayName": "Yellow Mark", "canonical": "#E6B800", "tonalRamp": ["#332900", "#574600", "#7A6200", "#A38300", "#E6B800", "#FFCC00", "#FFE066", "#FFF2B8"] },
+      "sign-black": { "role": "neutral", "displayName": "Sign Black", "canonical": "#0B0B0B", "tonalRamp": ["#0B0B0B", "#1A1A1A", "#2E2E2E", "#5A5A5A", "#A6A6A6", "#C8C8C8", "#E6E6E6", "#FFFFFF"] },
+      "sign-panel": { "role": "neutral", "displayName": "Board Panel", "canonical": "#1A1A1A", "tonalRamp": ["#0B0B0B", "#1A1A1A", "#2E2E2E", "#5A5A5A", "#A6A6A6", "#C8C8C8", "#E6E6E6", "#FFFFFF"] },
+      "sign-rule-dark": { "role": "neutral", "displayName": "Board Rule", "canonical": "#2E2E2E", "tonalRamp": ["#0B0B0B", "#1A1A1A", "#2E2E2E", "#5A5A5A", "#A6A6A6", "#C8C8C8", "#E6E6E6", "#FFFFFF"] },
+      "sign-muted": { "role": "neutral", "displayName": "Muted", "canonical": "#5A5A5A", "tonalRamp": ["#0B0B0B", "#1A1A1A", "#2E2E2E", "#5A5A5A", "#A6A6A6", "#C8C8C8", "#E6E6E6", "#FFFFFF"] },
+      "sign-muted-dark": { "role": "neutral", "displayName": "Board Muted", "canonical": "#A6A6A6", "tonalRamp": ["#0B0B0B", "#1A1A1A", "#2E2E2E", "#5A5A5A", "#A6A6A6", "#C8C8C8", "#E6E6E6", "#FFFFFF"] },
+      "sign-rule": { "role": "neutral", "displayName": "Rule", "canonical": "#C8C8C8", "tonalRamp": ["#0B0B0B", "#1A1A1A", "#2E2E2E", "#5A5A5A", "#A6A6A6", "#C8C8C8", "#E6E6E6", "#FFFFFF"] },
+      "sign-surface": { "role": "neutral", "displayName": "Surface Gray", "canonical": "#E6E6E6", "tonalRamp": ["#0B0B0B", "#1A1A1A", "#2E2E2E", "#5A5A5A", "#A6A6A6", "#C8C8C8", "#E6E6E6", "#FFFFFF"] },
+      "sign-white": { "role": "neutral", "displayName": "Sign White", "canonical": "#FFFFFF", "tonalRamp": ["#0B0B0B", "#1A1A1A", "#2E2E2E", "#5A5A5A", "#A6A6A6", "#C8C8C8", "#E6E6E6", "#FFFFFF"] }
+    },
+    "typographyMeta": {
+      "lens-body": { "displayName": "Lens Body", "purpose": "Rows, answers, details, tags. 14px default (12px RayNeo iO); density adds +4 (Medium) / 0 / -2." },
+      "lens-display": { "displayName": "Lens Display", "purpose": "The decision question and its pictogram mark (medium UI font role)." },
+      "lens-large": { "displayName": "Lens Large", "purpose": "The glance band's time." },
+      "lens-mono": { "displayName": "Lens Mono", "purpose": "Terminal and agent output." },
+      "phone-headline": { "displayName": "Phone Headline", "purpose": ".h1 page headings." },
+      "phone-title": { "displayName": "Phone Title", "purpose": "App bar title, section bands, primary buttons, form labels." },
+      "phone-body": { "displayName": "Phone Body", "purpose": "Page default." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "selection-slide", "value": "display-list progress ease, lerp from previous row to 0", "purpose": "The glasses menu selection box slides in from the previous row; the only motion in the system." }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Decision Band",
+      "kind": "custom",
+      "refersTo": "lens-decision-band",
+      "description": "Claude Code permission prompt on the glasses: lit band with a cut-out pictogram tile and question, heading, numbered answer cards (lit tile = Claude's cursor).",
+      "html": "<div class=\"ds-lens\"><div class=\"ds-band\"><span class=\"ds-tile\">?</span><span class=\"ds-q\">Allow this command?</span></div><div class=\"ds-title\">Bash</div><div class=\"ds-detail\">npm test</div><div class=\"ds-card ds-card-on\"><span class=\"ds-num\">1</span>Yes</div><div class=\"ds-card\"><span class=\"ds-num\">2</span>Yes, and don't ask again</div><div class=\"ds-card\"><span class=\"ds-num\">3</span>No</div></div>",
+      "css": ".ds-lens { background: #000; padding: 8px 0; width: 640px; font-family: 'Noto Sans', sans-serif; font-size: 14px; } .ds-band { background: #FFFFFF; border-radius: 2px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; font-size: 20px; color: #010101; } .ds-tile { background: #010101; color: #FFFFFF; border-radius: 2px; width: 27px; height: 27px; display: inline-flex; align-items: center; justify-content: center; } .ds-title { color: #707070; padding: 8px 12px 0; } .ds-detail { color: #B0B0B0; padding: 0 12px 8px; } .ds-card { color: #E0E0E0; padding: 2px 12px; display: flex; align-items: center; gap: 10px; margin-bottom: 2px; } .ds-num { width: 16px; height: 16px; border: 1px solid #404040; border-radius: 2px; color: #707070; display: inline-flex; align-items: center; justify-content: center; } .ds-card-on { color: #FFFFFF; } .ds-card-on .ds-num { background: #FFFFFF; border-color: #FFFFFF; color: #010101; }"
+    },
+    {
+      "name": "Glance Band",
+      "kind": "custom",
+      "refersTo": "lens-glance-band",
+      "description": "Next up: lit band with the time and Claude's state cut out of it, then the next event row.",
+      "html": "<div class=\"ds-lens2\"><div class=\"ds-gband\"><span class=\"ds-time\">14:32</span><span class=\"ds-state\">Claude&nbsp;&nbsp;1 waiting</span></div><div class=\"ds-event\"><span class=\"ds-etime\">15:00</span>Standup</div></div>",
+      "css": ".ds-lens2 { background: #000; padding: 8px; width: 420px; font-family: 'Noto Sans', sans-serif; font-size: 14px; } .ds-gband { background: #FFFFFF; color: #010101; border-radius: 2px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; } .ds-time { font-size: 28px; } .ds-event { color: #B0B0B0; margin-top: 8px; } .ds-etime { color: #E0E0E0; margin-right: 10px; }"
+    },
+    {
+      "name": "Waiting Tag",
+      "kind": "chip",
+      "refersTo": "lens-waiting-tag",
+      "description": "Lit tile at a session row's right end; the one filled thing on the session list.",
+      "html": "<div class=\"ds-srow\"><span>faceclaw</span><span class=\"ds-wtag\">Waiting</span></div>",
+      "css": ".ds-srow { background: #000; color: #E0E0E0; font-family: 'Noto Sans', sans-serif; font-size: 14px; width: 320px; display: flex; justify-content: space-between; padding: 4px 8px; } .ds-wtag { background: #FFFFFF; color: #010101; border-radius: 2px; padding: 0 4px; margin-left: 6px; }"
+    },
+    {
+      "name": "Menu Selection",
+      "kind": "nav",
+      "refersTo": "lens-menu-selection",
+      "description": "Selected glasses menu row: faint wash, rule outline, lit edge-locked arrow. Never a filled band (the box max-blends over the row).",
+      "html": "<div class=\"ds-menu\"><div class=\"ds-mrow\">Terminal</div><div class=\"ds-mrow ds-msel\" tabindex=\"0\">Glanceboard</div><div class=\"ds-mrow\">Settings</div></div>",
+      "css": ".ds-menu { background: #000; font-family: 'Noto Sans', sans-serif; font-size: 14px; width: 320px; padding: 4px; } .ds-mrow { color: #E0E0E0; padding: 4px 4px 4px 14px; border: 1px solid transparent; border-radius: 2px; } .ds-msel { color: #FFFFFF; background: #101010; border-color: #404040; position: relative; } .ds-msel::before { content: ''; position: absolute; left: 3px; top: 50%; width: 4px; height: 4px; border-right: 2px solid #FFFFFF; border-top: 2px solid #FFFFFF; transform: translateY(-50%) rotate(45deg); } .ds-msel:not(:focus-visible)::before { border-color: #707070; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "phone-button-primary",
+      "description": "The one thing to do next on the phone: sign black with yellow bold type (inverted on the dark board).",
+      "html": "<button class=\"ds-btn-primary\">Connect glasses</button>",
+      "css": ".ds-btn-primary { background: #0B0B0B; color: #FFCC00; font-family: 'Noto Sans', sans-serif; font-weight: 700; border: none; border-radius: 3px; padding: 12px 20px; } .ds-btn-primary:hover { background: #1A1A1A; } .ds-btn-primary:focus-visible { outline: 2px solid #FFCC00; outline-offset: 2px; } @media (prefers-color-scheme: dark) { .ds-btn-primary { background: #FFCC00; color: #0B0B0B; } .ds-btn-primary:hover { background: #E6B800; } }"
+    },
+    {
+      "name": "Section Band",
+      "kind": "custom",
+      "refersTo": "phone-section-band",
+      "description": "Phone section headings read as yellow sign bands.",
+      "html": "<h2 class=\"ds-sband\">Devices</h2>",
+      "css": ".ds-sband { background: #FFCC00; color: #0B0B0B; font-family: 'Noto Sans', sans-serif; font-weight: 700; padding: 6px 12px; border-radius: 3px; margin: 0; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "phone-segment",
+      "description": "Settings segments: surface gray, chosen segment inverted to black with yellow.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-segb\">Glanceable</button><button class=\"ds-segb ds-segb-on\">Balanced</button><button class=\"ds-segb\">Dense</button></div>",
+      "css": ".ds-seg { display: flex; gap: 4px; font-family: 'Noto Sans', sans-serif; } .ds-segb { background: #E6E6E6; color: #0B0B0B; border: none; border-radius: 3px; padding: 8px 12px; } .ds-segb:hover { background: #C8C8C8; } .ds-segb:focus-visible { outline: 2px solid #0B0B0B; } .ds-segb-on { background: #0B0B0B; color: #FFCC00; } @media (prefers-color-scheme: dark) { .ds-segb { background: #1A1A1A; color: #E6E6E6; } .ds-segb-on { background: #FFCC00; color: #0B0B0B; } }"
+    },
+    {
+      "name": "Device Card",
+      "kind": "card",
+      "description": "Flat sign panel in device and permission lists; the chosen one carries a 2px edge.",
+      "html": "<div class=\"ds-pcard\">Even G2 <span class=\"ds-badge\">L</span></div><div class=\"ds-pcard ds-pcard-on\">Even G2 <span class=\"ds-badge\">R</span></div>",
+      "css": ".ds-pcard { background: #FFFFFF; border: 1px solid #C8C8C8; border-radius: 3px; padding: 12px; margin-bottom: 8px; color: #0B0B0B; font-family: 'Noto Sans', sans-serif; } .ds-pcard-on { border: 2px solid #0B0B0B; } .ds-badge { background: #E6E6E6; color: #0B0B0B; border-radius: 3px; padding: 0 6px; } @media (prefers-color-scheme: dark) { .ds-pcard { background: #1A1A1A; border-color: #2E2E2E; color: #E6E6E6; } .ds-pcard-on { border-color: #FFCC00; } .ds-badge { background: #0B0B0B; color: #FFCC00; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Wayfinding",
+    "overview": "An international airport sign system. Every screen is a decision point: the one thing that needs you is a lit sign band with black type cut out of it, and everything else steps down a fixed ink ramp. On the glasses black is clear glass, so light is the only ink and every lit pixel is a cost. On the phone the same signs become signage yellow on sign black; the dark theme is a departures board.\n\nThe system lives in two places. Glasses tokens are gray8 values in `app/ui/theme/wayfinding.ts` (pure TS, imported by painters and tests); density in `app/ui/theme/density.ts`. Phone tokens are written-out hex in `app/phone-ui/wayfinding.css`, imported last by `app.css`. Restyle through these files and shared components; the fork must stay mergeable with upstream.",
+    "keyCharacteristics": [
+      "One lit band per view, for the decision or the glance; nothing else is filled at band brightness except tiles and tags that point at it.",
+      "A five-step ink ramp is the whole glasses palette.",
+      "Nearly square sign corners (2px lens, 3 phone).",
+      "Flat: no shadows, no elevation, on either device.",
+      "Noto Sans everywhere, Thai and English equally; agent output in a mono face."
+    ],
+    "rules": [
+      { "name": "The Ramp Is the Palette Rule", "body": "Nothing on the glasses uses a shade outside `INK`, `CUT_OUT`, `SELECTION_WASH`. Import the token; never write a raw gray.", "section": "colors" },
+      { "name": "The Cut-Out Is One Rule", "body": "Black drawn on purpose is `CUT_OUT` (1), never 0. Zero means \"show the world through here\".", "section": "colors" },
+      { "name": "The Written-Out Hex Rule", "body": "Phone colours are literal hex from the token list in `wayfinding.css`'s header. NativeScript here does not resolve CSS custom properties on every view (the ActionBar among them), so `var(--...)` is not used.", "section": "colors" },
+      { "name": "The Never Unseen Rule", "body": "A decision always shows at least one line of the command, whatever the density or space.", "section": "typography" },
+      { "name": "The Max-Blend Rule", "body": "A menu selection box is drawn over its already-painted row and its fill max-blends with the pixels beneath. A bright fill would erase the row's text, so a selected row can never be a filled band: it gets the Wash fill, a Rule outline, and a lit arrow.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** reserve the Band fill for the one thing that needs the user: the decision band, the glance band, a waiting tag, the selected answer tile.",
+      "**Do** draw intentional black as `CUT_OUT` (1) and import every glasses shade from `wayfinding.ts`.",
+      "**Do** show selection on glasses rows as Wash + Rule outline + lit arrow, and on answer cards as a lit number tile.",
+      "**Do** truncate with an ellipsis; never wrap rows, tags or bands.",
+      "**Do** scope phone rules under `.ns-root` / `.ns-dark.ns-root` in `wayfinding.css` and write colours out as hex from its token list.",
+      "**Do** check both scripts (Thai and English) and all three densities when adding glasses text."
+    ],
+    "donts": [
+      "**Don't** fill a menu's selected row brighter than Wash; the box max-blends and erases the row.",
+      "**Don't** use 0 for black on a lit band; it punches a hole to the world on color-key surfaces.",
+      "**Don't** add shadows or elevation on either device.",
+      "**Don't** use CSS custom properties for phone colours; they do not resolve on every NativeScript view.",
+      "**Don't** let a gesture answer a prompt outright; gestures move Claude's cursor, a tap confirms."
+    ]
+  }
+}

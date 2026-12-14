@@ -152,6 +152,7 @@ test('Music settings keeps toggles and selection when a new app arrives and supp
     drawText(font, x, y, text, value) { this.texts.push({ x, y, text }); super.drawText(font, x, y, text, value); }
   }
   const deps = {
+  './theme/wayfinding': require('../.test-build/app/ui/theme/wayfinding.js'), 
     '../graphics/image': { ...graphics, GrayImage: RecordingImage },
     '../graphics/textwrap': textwrap,
     '../graphics/ui-fonts': { getDefaultSmallFont: () => font },

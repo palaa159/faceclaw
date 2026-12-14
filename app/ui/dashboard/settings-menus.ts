@@ -111,6 +111,8 @@ import {
 import { longPressActionSetting, longPressListenUntilSetting } from "../long-press-settings";
 import { openSettingsSubMenu, SettingsPanelLayer, type SettingsSection } from "./settings-panel";
 import { watchAppInstallMenuItems } from "./watch-app-install-menu";
+import { densityMenuItem } from "../density-setting";
+import { launcherLayoutMenuItem } from "../launcher-layout-setting";
 import { uiFontPickerMenuItem } from "../font-picker";
 import { NotificationFilterLayer } from "../notification-filter";
 import { compatibleModelDiscoveryMenuItem } from "../openai-compatible-model-picker";
@@ -388,6 +390,12 @@ function gestureRows(): () => MenuItem[] {
 function customizationRows(): () => MenuItem[] {
   // Opens the modal font picker (face, weight, size) for UI text.
   const font = uiFontPickerMenuItem();
+  // Glanceable / Balanced / Dense: restyles the font and how much a Claude
+  // Code decision shows (ui/density-setting.ts).
+  const density = densityMenuItem();
+  // List (one tap to any app, most used first) or upstream's icon grid
+  // (ui/launcher-layout-setting.ts); the launcher re-reads it on change.
+  const launcher = launcherLayoutMenuItem();
   // Left / right / bottom edge, or popup; the dashboard controller moves or
   // resizes windows on change.
   const position = enumSettingMenuItem(appSwitcherPositionSetting);
@@ -416,9 +424,9 @@ function customizationRows(): () => MenuItem[] {
     // Miles or kilometers: Weather's wind speed and Navigate's distances.
     enumSettingMenuItem(distanceUnitSetting),
   ];
-  const bottomRows = [font, position, depth, statusBar, windowBorder, ...rest];
-  const popupRows = [font, position, depth, statusBar, statusBarVisibility, windowBorder, ...rest];
-  const sideRows = [font, position, ...rest];
+  const bottomRows = [font, density, launcher, position, depth, statusBar, windowBorder, ...rest];
+  const popupRows = [font, density, launcher, position, depth, statusBar, statusBarVisibility, windowBorder, ...rest];
+  const sideRows = [font, density, launcher, position, ...rest];
   return () => {
     switch (appSwitcherPositionSetting.get()) {
       case "bottom":

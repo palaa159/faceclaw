@@ -23,6 +23,9 @@ import {
 } from "./launcher-folders";
 import { shell, type ShellWindow } from "../../ui/shell/shell";
 import { folderTransitionList, type FolderTransition } from "./folder-transition";
+import { getLauncherLayout } from "./launcher-layout";
+import { LauncherList, launcherListTileSize, type LauncherAppState, type LauncherListRow } from "./launcher-list";
+import { getLaunchCounts, orderByUse, recordLaunch } from "./launcher-usage";
 
 export type LauncherAppEntry = {
   appId: string;
@@ -45,6 +48,8 @@ export type LauncherOptions = {
   submitFrame: (planes: Plane[], paintMs: number, frameId: number) => Promise<void>;
   /** Flip the launcher's compositor surface visibility on foreground changes. */
   setSurfaceVisible: (visible: boolean) => void;
+  /** What an app is doing now, for the list layout's state column. Default: nothing shown. */
+  appState?: (appId: string) => LauncherAppState;
 };
 
 export const LAUNCHER_WINDOW_ID = "launcher";
@@ -94,6 +99,11 @@ function describeEntry(entry: LauncherGridEntry) {
   };
 }
 
+/** A list row's key: apps and folders never share one, whatever their names. */
+function entryKey(entry: LauncherGridEntry): string {
+  return entry.kind === "app" ? `app:${entry.appId}` : `folder:${entry.name}`;
+}
+
 /** A fresh transition, or null while menu animation is disabled. */
 function startFolderTransition(kind: FolderTransition["kind"]): FolderTransition | null {
   const durationMs = menuAnimationDurationMs(FOLDER_TRANSITION_MS);
@@ -105,10 +115,17 @@ function transitionRunning(transition: FolderTransition | null): transition is F
 }
 
 /**
- * The launcher grid: app and folder icons with labels, in an IconGrid (which
- * owns layout, selection and the ring/watch navigation schemes). Opening a
- * folder puts a LauncherFolderLayer over it; backing out of the top grid
- * yields to the sidebar.
+ * The launcher's top level, in one of two layouts (Settings > Customization >
+ * Launcher, see launcher-layout.ts):
+ *
+ * - List (the default): one LauncherList row per app or folder, most used
+ *   first. Opening a folder shows its apps in place of the top level, under
+ *   its name; backing out returns to the folder's row.
+ * - Grid: app and folder icons with labels, in an IconGrid (which owns
+ *   layout, selection and the ring/watch navigation schemes). Opening a
+ *   folder puts a LauncherFolderLayer over it.
+ *
+ * Backing out of the top level yields to the sidebar in both.
  *
  * The folder grouping lives in the settings store (see launcher-folders.ts)
  * and is re-read every paint, so assistant folder tools take effect without
@@ -135,11 +152,82 @@ class LauncherGridLayer implements Layer {
     },
   });
 
+  /** The folder open in the list layout, which shows its apps in place of the top level. */
+  private listFolder: string | null = null;
+  private readonly list = new LauncherList<LauncherGridEntry>({
+    items: () => this.listEntries(),
+    describe: (entry) => this.describeRow(entry),
+    onActivate: (entry) => this.openListEntry(entry),
+    onBack: () => {
+      if (this.listFolder === null) {
+        shell.yieldFocusToSidebar();
+        return;
+      }
+      const folder = this.listFolder;
+      this.listFolder = null;
+      this.list.select(entryKey({ kind: "folder", label: folder, name: folder }));
+    },
+    heading: () => this.listFolder,
+  });
+
   constructor(readonly options: LauncherOptions) {}
+
+  private get listLayout(): boolean {
+    return getLauncherLayout() === "list";
+  }
 
   onFocus(lastInput: InputEvent | null): void {
     this.grid.onFocus(lastInput);
     this.folder?.onFocus(lastInput);
+  }
+
+  /**
+   * The list layout's rows: the top level or the open folder's apps, most
+   * used first. A folder counts its apps' launches together.
+   */
+  private listEntries(): LauncherGridEntry[] {
+    const counts = getLaunchCounts();
+    const name = this.listFolder;
+    if (name !== null && this.folderApps(name).length === 0) this.listFolder = null;
+    const entries: LauncherGridEntry[] = this.listFolder !== null ? this.folderApps(this.listFolder) : this.entries();
+    const uses = (entry: LauncherGridEntry): number => entry.kind === "app"
+      ? counts[entry.appId] ?? 0
+      : this.folderApps(entry.name).reduce((sum, app) => sum + (counts[app.appId] ?? 0), 0);
+    return orderByUse(entries, uses, (entry) => entry.label);
+  }
+
+  private describeRow(entry: LauncherGridEntry): LauncherListRow {
+    const size = launcherListTileSize();
+    const stateOf = (appId: string): LauncherAppState => this.options.appState?.(appId) ?? null;
+    if (entry.kind === "app") {
+      return { key: entryKey(entry), label: entry.label, state: stateOf(entry.appId),
+        icon: entry.renderIcon?.(size) ?? renderIcon(entry.icon, size) };
+    }
+    const apps = this.folderApps(entry.name);
+    // A folder shows Waiting when an app inside it does; its count otherwise.
+    const waiting = apps.some((app) => stateOf(app.appId) === "waiting");
+    return { key: entryKey(entry), label: entry.label, state: waiting ? "waiting" : null,
+      icon: renderIcon("folder-filled", size), count: apps.length };
+  }
+
+  private async openListEntry(entry: LauncherGridEntry): Promise<void> {
+    if (entry.kind === "folder") {
+      this.listFolder = entry.name;
+      this.list.select(null);
+      return;
+    }
+    // As in the grid, launching from a folder closes it; coming back finds
+    // the folder's row selected.
+    const folder = this.listFolder;
+    this.listFolder = null;
+    this.list.select(folder !== null ? entryKey({ kind: "folder", label: folder, name: folder }) : entryKey(entry));
+    await this.launch(entry.appId);
+  }
+
+  /** The layout setting changed: a grid folder panel has no place in the list. */
+  layoutChanged(stack: LayerStack): void {
+    if (this.listLayout) this.closeFolder(stack, false);
+    else this.listFolder = null;
   }
 
   /** The top grid's cells, computed fresh from the folder state. */
@@ -190,6 +278,7 @@ class LauncherGridLayer implements Layer {
   }
 
   async launch(appId: string): Promise<void> {
+    recordLaunch(appId);
     this.grid.enterRowMode();
     await this.options.launchApp(appId);
   }
@@ -234,7 +323,7 @@ class LauncherGridLayer implements Layer {
    * so anywhere else the menu falls back to just the defaults.
    */
   menuItems(): MenuItem[] {
-    const entry = this.folder ? this.folder.selectedApp : this.grid.selectedItem;
+    const entry = this.listLayout ? this.list.selectedItem : this.folder ? this.folder.selectedApp : this.grid.selectedItem;
     if (!entry || entry.kind !== "app") return [];
     const app = this.options.apps().find((candidate) => candidate.appId === entry.appId);
     const cardAppId = app?.cardAppId;
@@ -335,6 +424,10 @@ class LauncherGridLayer implements Layer {
     const box: MenuBox = { x: padding.left, y: 0, width: width - padding.left - padding.right, height,
       padTop: padding.top, padBottom: padding.bottom };
     this.box = box;
+    if (this.listLayout) {
+      this.list.paint(image, box, ctx.stack.isFocused());
+      return image;
+    }
     // Under an open folder the grid is at rest and out of focus: its
     // selection is outlined, marking the folder the panel belongs to.
     this.grid.paint(image, box, ctx.stack.isFocused() && !this.folder, { animate: !this.folder });
@@ -349,12 +442,13 @@ class LauncherGridLayer implements Layer {
   }
 
   async handleInput(event: InputEvent, ctx: LayerContext): Promise<void> {
-    await this.grid.handleInput(event, ctx);
+    if (this.listLayout) await this.list.handleInput(event, ctx);
+    else await this.grid.handleInput(event, ctx);
   }
 
-  /** A touch on the phone's mirror opens the cell under it. */
+  /** A touch on the phone's mirror opens the cell or row under it. */
   async hitTest(x: number, y: number, ctx: LayerContext): Promise<boolean> {
-    return await this.grid.hitTest(x, y, ctx);
+    return this.listLayout ? await this.list.hitTest(x, y, ctx) : await this.grid.hitTest(x, y, ctx);
   }
 }
 
@@ -525,10 +619,14 @@ export function createLauncherWindow(options: LauncherOptions): ShellWindow {
   // launcher is pinned for the app's lifetime, so the subscription never needs
   // tearing down.
   let lastState = `${getFolderStateFingerprint()}\n${launcherAppsFingerprint(options.apps())}`;
+  let lastLayout = getLauncherLayout();
   onAnySettingChanged(() => {
     const state = `${getFolderStateFingerprint()}\n${launcherAppsFingerprint(options.apps())}`;
-    if (state === lastState) return;
+    const layout = getLauncherLayout();
+    if (state === lastState && layout === lastLayout) return;
     lastState = state;
+    if (layout !== lastLayout) gridLayer.layoutChanged(created.stack);
+    lastLayout = layout;
     gridLayer.closeEmptyFolder(created.stack);
     created.requestRender();
   });

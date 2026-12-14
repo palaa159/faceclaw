@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--l15:#7dff8a;--l12:#64cc6e;--l9:#4b9953;--l6:#326637;--l3:#19331c}
+*{box-sizing:border-box;margin:0}
+body{width:640px;height:480px;overflow:hidden;background:#000;color:var(--l12);font-family:Anuphan,sans-serif;padding:20px 24px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);column-gap:16px}
+.meta{font-size:13px;color:var(--l9);border-top:2px solid var(--l9);padding-top:6px}
+.meta b{display:block;font-weight:500;color:var(--l12);font-size:15px;margin-top:2px}
+h1{grid-column:1/5;font-weight:700;font-size:54px;line-height:1;color:var(--l15);margin:22px 0 6px;letter-spacing:-1px}
+.sub{grid-column:1/5;font:15px 'JetBrains Mono';color:var(--l12);margin-bottom:20px}
+.btns{grid-column:1/5;display:flex;gap:16px;margin-bottom:22px}
+.btn{flex:1;text-align:center;padding:10px 0;border:2px solid var(--l9);font-size:17px;font-weight:500}
+.btn.primary{background:var(--l15);color:#000;border-color:var(--l15)}
+.col{border-top:1px solid var(--l6);padding-top:6px;font:13px/1.6 'JetBrains Mono';color:var(--l6)}
+.col.k{font-family:Anuphan;font-size:13px;color:var(--l9)}
+</style></head><body>
+<div class="grid">
+  <div class="meta">Project<b>even-g2-thai</b></div>
+  <div class="meta">Last<b>make check</b></div>
+  <div class="meta">Elapsed<b>12 min</b></div>
+  <div class="meta">Next<b>22:30 ส่งสรุปงาน</b></div>
+  <h1>Waiting for you</h1>
+  <div class="sub">git push -u origin feat/version-and-selftest</div>
+  <div class="btns"><span class="btn primary">Allow</span><span class="btn">Deny</span><span class="btn">Reply</span></div>
+  <div class="col k">Output</div>
+  <div class="col" style="grid-column:2/5">✓ test_thai_info · 9 passed<br>✓ make check · 173 OK (2 skipped)<br><span style="color:var(--l12)">Ready to push feat/version-and-selftest</span></div>
+</div>
+</body></html>

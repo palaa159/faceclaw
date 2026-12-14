@@ -721,6 +721,11 @@ class Shell {
     return this.windows;
   }
 
+  /** Whether a window asked for attention (a Claude Code prompt waiting, say) and has not cleared it. */
+  windowNeedsAttention(windowId: string): boolean {
+    return Boolean(this.attention.get(windowId));
+  }
+
   setWindowAttention(windowId: string, attention: boolean): void {
     if (Boolean(this.attention.get(windowId)) === attention) return;
     this.attention.set(windowId, attention);

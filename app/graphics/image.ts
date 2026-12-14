@@ -546,8 +546,8 @@ export class GrayImage {
    * glasses-side composition so moving the selection (and its slide from the
    * previous row) changes only the root list, not the pixels or any resource.
    */
-  drawMenuHighlight(x: number, y: number, width: number, height: number, background: number, border: number, radius = 8, animation?: MenuHighlightAnimation): void {
-    this.drawDisplayList(menuHighlightList(width, height, background, border, radius, animation), x, y, width, height);
+  drawMenuHighlight(x: number, y: number, width: number, height: number, background: number, border: number, radius = 8, animation?: MenuHighlightAnimation, marker = 0): void {
+    this.drawDisplayList(menuHighlightList(width, height, background, border, radius, animation, marker), x, y, width, height);
   }
 
   /**

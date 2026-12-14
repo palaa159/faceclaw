@@ -35,9 +35,9 @@ const motion = {
 };
 const numeric = { clamp: (n, a, b) => Math.max(a, Math.min(b, n)) };
 const gestures = load('app/ui/gestures.ts', {});
-const menuCore = load('app/ui/menu-core.ts', { '../graphics/image': graphics, ...motion });
+const menuCore = load('app/ui/menu-core.ts', { './theme/wayfinding': require('../.test-build/app/ui/theme/wayfinding.js'), '../graphics/image': graphics, ...motion });
 const menu = load('app/ui/menu.ts', {
-  './menu-animation-pref': require('../.test-build/app/ui/menu-animation-pref.js'),
+  './theme/wayfinding': require('../.test-build/app/ui/theme/wayfinding.js'), './menu-animation-pref': require('../.test-build/app/ui/menu-animation-pref.js'),
   './animation-speed': require('../.test-build/app/ui/animation-speed.js'),
   '../native/settings-store': { getStringSetting: (_key, fallback) => fallback },
   '../graphics/screen-size': { screenWidth: () => 640, screenHeight: () => 480 },

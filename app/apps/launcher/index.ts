@@ -1,6 +1,7 @@
 import { shell } from "../../ui/shell/shell";
 import { type AppDefinition } from "../app-definition";
 import { createLauncherWindow, LAUNCHER_SURFACE_ID, LAUNCHER_WINDOW_ID } from "./launcher-app";
+import { type LauncherAppState } from "./launcher-list";
 import {
   getInstalledEvenHubApps,
   installedEvenHubAppId,
@@ -31,6 +32,13 @@ export function launcherEntries(apps: readonly AppDefinition[]) {
   ];
 }
 
+/** An app's live state for its launcher row: waiting on you, open in a window, or neither. */
+function launcherAppState(appId: string): LauncherAppState {
+  const windows = shell.getWindows().filter((window) => window.appId === appId);
+  if (windows.length === 0) return null;
+  return windows.some((window) => shell.windowNeedsAttention(window.windowId)) ? "waiting" : "open";
+}
+
 const launcherApp: AppDefinition = {
   appId: "launcher",
   title: "Apps",
@@ -51,6 +59,7 @@ const launcherApp: AppDefinition = {
         uninstallApp: (appId) => ctx.uninstallApp(appId),
         submitFrame: (planes, paintMs, frameId) => ctx.submitWindowFrame(LAUNCHER_SURFACE_ID, planes, paintMs, frameId),
         setSurfaceVisible: (visible) => ctx.setWindowSurfaceVisible(LAUNCHER_SURFACE_ID, visible),
+        appState: launcherAppState,
       }),
     );
   },

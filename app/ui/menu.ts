@@ -8,6 +8,7 @@ import { normalizeAnimationSpeed } from "./animation-speed";
 import { Layer, LayerContext, PaintBelow } from "./layers";
 import { MENU_ANIMATION_KEY, menuAnimationDurationMs, nextAnimationToken, setMenuAnimationReader } from "./menu-animation-pref";
 import { Menu, MENU_HIGHLIGHT_FILL, MENU_HIGHLIGHT_STROKE } from "./menu-core";
+import { DISABLED_INK, INK, SIGN_RADIUS } from "./theme/wayfinding";
 
 import { GESTURE_DOUBLE_CLICK, InputEvent } from "./gestures";
 import { LIST_ROW_TEXT_INSET, lineStep, listRowHeight, menuTitleHeight } from "./metrics";
@@ -40,9 +41,13 @@ const PAGE_TITLE_GAP = 4;
 /** Room a page menu keeps right of its rows for the scrollbar. */
 const PAGE_SCROLLBAR_GUTTER = 6;
 /** A heading row's text: dimmer than a row's, brighter than a disabled row's. */
-const MENU_HEADING_VALUE = 90;
+const MENU_HEADING_VALUE = INK.past;
 /** The outline of a menu's box. */
-export const MENU_BORDER_VALUE = 72;
+export const MENU_BORDER_VALUE = INK.rule;
+/** A row's text value: the selected row is lit, a disabled one recedes below the headings. */
+export function menuRowTextValue(selected: boolean, disabled = false): number {
+  return disabled ? DISABLED_INK : selected ? INK.band : INK.primary;
+}
 /**
  * A layer with stereo depth, or square corners on the shell surface, reaches
  * the glasses as one cached image, which holds at most this many bytes of
@@ -155,7 +160,7 @@ export function drawSelectionHighlight(
   width: number,
   height: number,
   focused: boolean,
-  radius = 6,
+  radius = SIGN_RADIUS,
 ): void {
   if (focused) {
     image.fillRoundedRect(x, y, width, height, MENU_HIGHLIGHT_FILL, radius);
@@ -294,7 +299,7 @@ export function submenuItem(
     onSelect,
     render: ({ image, x, y, width, height, selected, disabled, text }) => {
       const font = getDefaultSmallFont();
-      const value = disabled ? 70 : selected ? 255 : 200;
+      const value = menuRowTextValue(selected, disabled);
       image.drawText(font, x, y + LIST_ROW_TEXT_INSET, text, value);
       drawSubmenuIndicator(image, font, x, y, width, height, value);
     },
@@ -438,7 +443,7 @@ export class MenuLayer implements Layer {
           });
         } else {
           image.drawText(font, x + MENU_ROW_TEXT_INSET, y + LIST_ROW_TEXT_INSET, item.label,
-            disabled ? 70 : selected ? 255 : 200);
+            menuRowTextValue(selected, disabled));
         }
       },
     });

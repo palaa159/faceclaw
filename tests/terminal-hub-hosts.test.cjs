@@ -17,7 +17,7 @@ function hub({ presets = [] } = {}) {
     launchPresetNames: () => presets,
     connectionDisplayName: (config) => config.name,
     clientOptionsFor: (config) => (config.url === 'bad' ? null : {}),
-    isSessionActive: () => false, viewGlyphForSocket: () => null, viewWindowIdForSocket: () => null,
+    isSessionActive: () => false, isSessionWaiting: () => false, viewGlyphForSocket: () => null, viewWindowIdForSocket: () => null,
     connectControl: (control) => connected.push(control.config.name),
   };
   vm.runInNewContext(ts.transpileModule(selected.map((s) => s.getText(source)).join('\n'), {

@@ -3,6 +3,8 @@
 @import './phone-ui/remote-controls.css';
 @import './phone-ui/settings-page.css';
 @import './phone-ui/pairing.css';
+/* This fork's look; last, so it wins (phone-ui/wayfinding.css). */
+@import './phone-ui/wayfinding.css';
 
 Page {
   background-color: #ffffff;

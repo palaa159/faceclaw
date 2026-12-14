@@ -56,6 +56,7 @@ import {
   windowTop,
   type WindowHeightMode,
 } from "./geometry";
+import { INK } from "../theme/wayfinding";
 
 /** Margin between a switcher icon and each side of its slot, which a selection fills (see SwitcherCell). */
 const CELL_MARGIN = 2;
@@ -171,7 +172,7 @@ const POPUP_TITLE_GAP = 6;
 const POPUP_MARGIN = 16;
 const POPUP_MIN_WIDTH = 272;
 // The system menu's border.
-const POPUP_BORDER_VALUE = 72;
+const POPUP_BORDER_VALUE = INK.rule;
 // Nearer than the window, as the system menu is.
 const POPUP_DEPTH = 4;
 // Brightness of everything under the chrome (the windows) while the popup
@@ -517,7 +518,7 @@ function notificationIconStep(): number {
 // above its divider.
 const NOTIFICATION_BOX_MARGIN_X = 2;
 const NOTIFICATION_BOX_MARGIN_Y = 1;
-const BORDER_VALUE = 40;
+const BORDER_VALUE = INK.rule;
 
 export type ShellChromeWindow = {
   windowId: string;
@@ -582,11 +583,11 @@ export function makeLetterWindowIcon(letter: string): ShellChromeWindow["drawIco
   return (image, x, y, size, inverted) => {
     const font = getDefaultMediumFont();
     if (!inverted) {
-      image.drawRoundedRect(x, y, size, size, 120, 6);
+      image.drawRoundedRect(x, y, size, size, INK.past, 6);
     }
     const textX = x + Math.max(0, ((size - font.measureText(letter)) / 2) | 0);
     const textY = y + Math.max(0, ((size - font.lineHeight) / 2) | 0);
-    image.drawText(font, textX, textY, letter, inverted ? SHELL_OPAQUE_BLACK : 210);
+    image.drawText(font, textX, textY, letter, inverted ? SHELL_OPAQUE_BLACK : INK.primary);
   };
 }
 
@@ -990,7 +991,7 @@ export class ShellChromeLayer implements Layer {
     const clock = clockText();
     // A TTF face measures fractionally; the status surface's crop edges need whole pixels.
     items.push({ kind: "clock", width: Math.ceil(font.measureText(clock)),
-      draw: (image, x, top) => image.drawText(font, x, top + Math.max(0, ((TOP_BAR_HEIGHT - font.lineHeight) / 2) | 0), clock, 210) });
+      draw: (image, x, top) => image.drawText(font, x, top + Math.max(0, ((TOP_BAR_HEIGHT - font.lineHeight) / 2) | 0), clock, INK.primary) });
     return items;
   }
 
@@ -1060,7 +1061,7 @@ export class ShellChromeLayer implements Layer {
     if (selectedWindow) {
       const font = getDefaultMediumFont();
       const title = truncateText(font, selectedWindow.title, box.width - 2 * POPUP_PADDING);
-      image.drawText(font, box.x + ((box.width - font.measureText(title)) >> 1), layout.titleTop, title, 210);
+      image.drawText(font, box.x + ((box.width - font.measureText(title)) >> 1), layout.titleTop, title, INK.primary);
     }
     return box;
   }
@@ -1085,7 +1086,7 @@ export class ShellChromeLayer implements Layer {
     const clock = clockText();
     const clockX = barLeft + 10;
     const textY = barTop + Math.max(0, ((TOP_BAR_HEIGHT - font.lineHeight) / 2) | 0);
-    image.drawText(font, clockX, textY, clock, 210);
+    image.drawText(font, clockX, textY, clock, INK.primary);
 
     const batteryLeft = drawBatteryBlock(image, batteryItems(state), barTop, barRight);
     const trayLeft = this.drawTrayIcons(image, state, batteryLeft, barTop);
@@ -1239,7 +1240,7 @@ function clockText(): string {
 }
 
 const BATTERY_BLOCK_RIGHT_MARGIN = 8;
-const BATTERY_LABEL_VALUE = 150;
+const BATTERY_LABEL_VALUE = INK.past;
 
 /** Append an indicator if its visibility setting shows it at this charge. */
 function pushBatteryItem(
@@ -1449,7 +1450,9 @@ function frameEdgeInset(): number {
 const TAB_RADIUS = 6;
 // How far the diversion pokes past the separator into the main area.
 const TAB_EXTEND = 0;
-const TAB_STROKE = 150;
+const TAB_STROKE = INK.past;
+/** The switcher's overflow chevrons. */
+const CHEVRON_VALUE = INK.text;
 
 /**
  * Draw the switcher/main separator line along the strip's inner edge, with
@@ -1577,11 +1580,11 @@ function drawChevron(image: GrayImage, x: number, y: number, direction: "up" | "
   const half = 5;
   if (direction === "left" || direction === "right") {
     const tipX = direction === "left" ? x - 3 : x + 3;
-    image.drawLine(x, y - half, tipX, y, 140);
-    image.drawLine(tipX, y, x, y + half, 140);
+    image.drawLine(x, y - half, tipX, y, CHEVRON_VALUE);
+    image.drawLine(tipX, y, x, y + half, CHEVRON_VALUE);
     return;
   }
   const tipY = direction === "up" ? y - 3 : y + 3;
-  image.drawLine(x - half, y, x, tipY, 140);
-  image.drawLine(x, tipY, x + half, y, 140);
+  image.drawLine(x - half, y, x, tipY, CHEVRON_VALUE);
+  image.drawLine(x, tipY, x + half, y, CHEVRON_VALUE);
 }

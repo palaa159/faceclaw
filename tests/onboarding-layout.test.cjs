@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { SELECTION_WASH } = require('../.test-build/app/ui/theme/wayfinding.js');
 const { loader } = require('./helpers/load-typescript.cjs');
 const { bordered, unbordered } = require('./helpers/viewport.cjs');
 
@@ -119,7 +120,7 @@ test('the layout page fits four 40%-wide diagrams with captions on the immersive
     assert.ok(Math.abs(subtitle.x + 'Customizable Depth'.length * 4 - (title.x + title.text.length * 4)) <= 1, 'centred together');
   }
   // Bottom, recommended, is the selected cell at first, filled while focused.
-  const box = image.calls.find((call) => call.kind === 'fill' && call.value === 15);
+  const box = image.calls.find((call) => call.kind === 'fill' && call.value === SELECTION_WASH);
   assert.ok(box.x <= areas[0].x && box.y <= areas[0].y && box.y + box.h >= bottom.y);
   // With nothing bordering the page, its title sits 10px in (where list rows' text starts) and 2px down.
   const title = text('Layout')[0];
