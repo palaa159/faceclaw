@@ -301,6 +301,10 @@ class VoiceCaptureSessionTest {
         assertTrue(waitFor(3000) { link.sent().isNotEmpty() })
         assertEquals("configure", link.sent().first())
         assertEquals(0, host.g2Starts)
+        // The configure goes out before the capture loop reads its start time; shifting the
+        // clock in between would move that start time too, and the fallback would never come.
+        // "Listening" is emitted just before the loop starts.
+        assertTrue(waitFor(3000) { events.statuses.contains("Listening (cloud)...") })
         platform.offsetMs += VoiceCaptureSession.ARRAY_FALLBACK_MS
         assertTrue(waitFor(3000) { host.g2Starts == 1 }, logs.toString())
         // The temples were stopped before the mixed stream was asked for.
