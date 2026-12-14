@@ -408,3 +408,12 @@ test('list: a waiting app shows a lit tag; switching to grid closes nothing and 
   await l.input(ring('click'), 1000);
   assert.equal(l.state.launched.length, 1);
 });
+
+test('list: malformed launch counts read as none, and the list falls back to alphabetical', async () => {
+  const l = launcher({ layout: 'list', folders: {} });
+  l.settings.set('launcher.usage', '{not json');
+  l.paint(1000);
+  await l.input(ring('click'), 1000);
+  assert.deepEqual(l.state.launched, ['app00']);
+  assert.deepEqual(JSON.parse(l.settings.get('launcher.usage')), { app00: 1 });
+});
