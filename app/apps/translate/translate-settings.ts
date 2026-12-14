@@ -1,3 +1,10 @@
+import {
+  SPOKEN_LANGUAGES,
+  SPOKEN_LANGUAGE_CHOICES,
+  formatSpokenLanguageChoice,
+  type SpokenLanguage,
+  type SpokenLanguageChoice,
+} from "../../native/spoken-languages";
 import { ConfigSettingBoolean, ConfigSettingEnum, isVoiceProviderSetUp, voiceProviderSetting, type VoiceProvider } from "../../ui/dashboard-settings";
 
 /**
@@ -42,43 +49,15 @@ export const translateProviderSetting = new ConfigSettingEnum<TranslateProvider>
     "Speech-to-text for Translate. Only cloud providers recognize any language (the on-device engines don't), so each needs its API key in Settings > API Keys, or for Whisper server its URL (choose Whisper server in Settings > Voice to set it). Auto uses the main Transcription Provider when it is one of these.",
 });
 
-/**
- * Spoken languages Translate can be told to expect, by ISO 639-1 code (the
- * form every multilingual provider accepts), in picker order.
- */
-const SPOKEN_LANGUAGES = {
-  ar: "Arabic",
-  zh: "Chinese",
-  nl: "Dutch",
-  fr: "French",
-  de: "German",
-  el: "Greek",
-  he: "Hebrew",
-  hi: "Hindi",
-  id: "Indonesian",
-  it: "Italian",
-  ja: "Japanese",
-  ko: "Korean",
-  pl: "Polish",
-  pt: "Portuguese",
-  ru: "Russian",
-  es: "Spanish",
-  sv: "Swedish",
-  th: "Thai",
-  tr: "Turkish",
-  uk: "Ukrainian",
-  vi: "Vietnamese",
-} as const;
+export type { SpokenLanguage } from "../../native/spoken-languages";
 
-export type SpokenLanguage = keyof typeof SPOKEN_LANGUAGES;
-
-export const translateLanguageSetting = new ConfigSettingEnum<"auto" | SpokenLanguage>({
+export const translateLanguageSetting = new ConfigSettingEnum<SpokenLanguageChoice>({
   id: "translate-language",
   label: "Spoken language",
   storageKey: "translate.language",
   defaultValue: "auto",
-  values: ["auto", ...(Object.keys(SPOKEN_LANGUAGES) as SpokenLanguage[])],
-  formatValue: (value) => (value === "auto" ? "Auto-detect" : SPOKEN_LANGUAGES[value]),
+  values: [...SPOKEN_LANGUAGE_CHOICES],
+  formatValue: formatSpokenLanguageChoice,
   description:
     "The language being spoken. Auto-detect can mistake it, especially in short or noisy speech, and then transcribes nonsense in the wrong language; naming it makes transcription much more reliable. ElevenLabs then transcribes only that language.",
 });

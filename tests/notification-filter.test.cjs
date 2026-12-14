@@ -35,7 +35,7 @@ function dashboardSettings(settings, prefs) {
     if (id.includes('notification-sources')) return prefs;
     if (id.includes('brightness-curve')) return require('../.test-build/app/g2/brightness-curve.js');
     if (id.includes('animation-speed')) return require('../.test-build/app/ui/animation-speed.js');
-    return { Layer: class {}, ASSISTANT_MODEL_CHOICES: [] };
+    return { Layer: class {}, ASSISTANT_MODEL_CHOICES: [], ...require('../.test-build/app/native/spoken-languages.js') };
   }, { global: { isIOS: false } });
 }
 
@@ -89,7 +89,7 @@ function ui(fontSize = 12, iconSize = 25) {
   let active = [{ ...mail, key: 'key', title: 'Message', text: 'Hello', bigText: '', lines: [], actions: [], postTime: 0 }];
   let dismissals = 0;
   let closes = 0;
-  const textwrap = load('app/graphics/textwrap.ts');
+  const textwrap = load('app/graphics/textwrap.ts', (id) => { if (id === './thai-text') return require('../.test-build/app/graphics/thai-text.js'); throw new Error(`Unexpected import ${id} in textwrap.ts`); });
   const graphics = require('../.test-build/app/graphics/image.js');
   const { BdfFont } = load('app/graphics/bdffont.ts', () => ({}));
   const font = BdfFont.parse(source(`app/fonts/terminus/ter-u${fontSize}n.bdf`));

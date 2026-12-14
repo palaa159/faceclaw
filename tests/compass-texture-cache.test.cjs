@@ -18,7 +18,7 @@ function load(file, modules = {}, extra = '', globals = {}) {
   return context.exports;
 }
 
-const textwrap = load('app/graphics/textwrap.ts');
+const textwrap = load('app/graphics/textwrap.ts', { './thai-text': require('../.test-build/app/graphics/thai-text.js') });
 const { BdfFont } = load('app/graphics/bdffont.ts', { '@nativescript/core': {} });
 const graphics = require('../.test-build/app/graphics/image.js');
 const { GrayImage } = graphics;

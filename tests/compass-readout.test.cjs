@@ -17,7 +17,7 @@ function load(file, modules = {}, globals = {}) {
   }).outputText, context, { filename: file });
   return context.exports;
 }
-const textwrap = load('app/graphics/textwrap.ts');
+const textwrap = load('app/graphics/textwrap.ts', { './thai-text': require('../.test-build/app/graphics/thai-text.js') });
 const graphics = require('../.test-build/app/graphics/image.js');
 const { BdfFont } = load('app/graphics/bdffont.ts', { '@nativescript/core': {} });
 const font = (size) => BdfFont.parse(fs.readFileSync(path.join(__dirname, `../app/fonts/terminus/ter-u${size}n.bdf`), 'utf8'));

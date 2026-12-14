@@ -193,7 +193,7 @@ test('Phone input style is a stored setting, Watch by default, also offered in t
     require: id => id.includes('settings-store') ? { onSettingsStoreChanged() {},
       getStringSetting: (key, fallback) => store.get(key) ?? fallback, setStringSetting: (key, value) => store.set(key, value),
       getBooleanSetting: (key, fallback) => store.get(key) ?? fallback, setBooleanSetting: (key, value) => store.set(key, value) }
-      : { Layer: class {}, ASSISTANT_MODEL_CHOICES: [] } };
+      : { Layer: class {}, ASSISTANT_MODEL_CHOICES: [], ...require('../.test-build/app/native/spoken-languages.js') } };
   vm.runInNewContext(ts.transpileModule(read('app/ui/dashboard-settings.ts'),
     { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, sandbox);
   const setting = sandbox.exports.phoneInputStyleSetting;

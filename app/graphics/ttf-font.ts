@@ -26,8 +26,27 @@ import { allocateFontFingerprintId, type Glyph } from "./bdffont";
 import { GrayImage, coverageToNibble, type GlyphFont } from "./image";
 import { toUint8Array } from "../util/array-util";
 import { fontRenderer } from "../native/font-renderer";
+import { isThaiClusterId, renderUnitText, toRenderUnits } from "./thai-text";
 
 declare const global: any;
+declare const console: { warn(message: string): void };
+
+/** Header bytes of a renderGlyphCell packet: advance, bearingX, inkTop, width, height (u16 each). */
+const GLYPH_CELL_HEADER_BYTES = 10;
+/** Header bytes of a renderText image packet: width, height (u16 each). */
+const IMAGE_HEADER_BYTES = 4;
+/** 26.6 fixed point used by renderGlyphCell advances. */
+const ADVANCE_FIXED_ONE = 64;
+/**
+ * The letter that calibrates where renderText puts the pen and the line top:
+ * its single-glyph render gives the true bearing and ink top, its line image
+ * the same ink's column and row. A Thai consonant, so the same face (or the
+ * same system fallback) draws it as draws the clusters.
+ */
+const CLUSTER_CALIBRATION_CODE_POINT = 0x0e01;
+
+/** Where renderText draws the pen origin and the line top, in its image. */
+type TextImageOrigin = { penColumn: number; lineTopRow: number };
 
 /**
  * Coverage-to-shade gamma (out = coverage^gamma). The native rasterizers emit
@@ -48,6 +67,8 @@ export class TtfFont implements GlyphFont {
   readonly lineHeight: number;
   private readonly glyphCache = new Map<number, Glyph | null>();
   private readonly kernCache = new Map<number, number>();
+  /** Calibrated renderText origin; null when it can't be derived (clusters then fall back). */
+  private textImageOrigin: TextImageOrigin | null | undefined;
 
   private constructor(
     readonly path: string,
@@ -115,7 +136,7 @@ export class TtfFont implements GlyphFont {
    * for wrapping and truncation.
    */
   measureText(text: string): number {
-    const cps = toCodePoints(text);
+    const cps = this.layoutUnits(text);
     let width = 0;
     let maxWidth = 0;
     for (let i = 0; i < cps.length; i++) {
@@ -140,7 +161,7 @@ export class TtfFont implements GlyphFont {
    * line (baseline at y + ascent), matching GrayImage.drawText.
    */
   drawText(image: GrayImage, x: number, y: number, text: string, value: number): void {
-    const cps = toCodePoints(text);
+    const cps = this.layoutUnits(text);
     let penX = x;
     let lineY = y;
     for (let i = 0; i < cps.length; i++) {
@@ -181,7 +202,7 @@ export class TtfFont implements GlyphFont {
       const pair = Number(
         fontRenderer.measureTextExact(
           this.path,
-          String.fromCodePoint(a) + String.fromCodePoint(b),
+          renderUnitText(a) + renderUnitText(b),
           this.sizePx,
         ),
       );
@@ -200,6 +221,7 @@ export class TtfFont implements GlyphFont {
 
   /** Render + quantize one glyph via renderGlyphCell (see FontFileRenderer). */
   private loadGlyph(codePoint: number): Glyph | null {
+    if (isThaiClusterId(codePoint)) return this.loadClusterGlyph(codePoint);
     let bytes: Uint8Array;
     try {
       bytes = toUint8Array(
@@ -209,13 +231,13 @@ export class TtfFont implements GlyphFont {
       console.warn(`renderGlyphCell failed for U+${codePoint.toString(16)}: ${error}`);
       return null;
     }
-    if (bytes.length < 10) return null;
+    if (bytes.length < GLYPH_CELL_HEADER_BYTES) return null;
     const u16 = (offset: number) => bytes[offset]! | (bytes[offset + 1]! << 8);
     const s16 = (offset: number) => {
       const value = u16(offset);
       return value & 0x8000 ? value - 0x10000 : value;
     };
-    const advance = u16(0) / 64;
+    const advance = u16(0) / ADVANCE_FIXED_ONE;
     const bearingX = s16(2);
     const inkTop = s16(4);
     const width = u16(6);
@@ -230,7 +252,7 @@ export class TtfFont implements GlyphFont {
       bitmapRows: [],
       advance,
     };
-    if (width <= 0 || height <= 0 || bytes.length < 10 + width * height) {
+    if (width <= 0 || height <= 0 || bytes.length < GLYPH_CELL_HEADER_BYTES + width * height) {
       return base; // ink-free (space) or malformed: advance-only
     }
     // Quantize 8-bit coverage to 4bpp levels in proportion (the levels are
@@ -238,7 +260,7 @@ export class TtfFont implements GlyphFont {
     const coverage = new Uint8Array(width * height);
     let hasInk = false;
     for (let i = 0; i < coverage.length; i++) {
-      const nibble = coverageToNibble(bytes[10 + i]!);
+      const nibble = coverageToNibble(bytes[GLYPH_CELL_HEADER_BYTES + i]!);
       coverage[i] = nibble;
       if (nibble !== 0) hasInk = true;
     }
@@ -252,14 +274,136 @@ export class TtfFont implements GlyphFont {
       coverage,
     };
   }
+
+  /**
+   * Text as layout units (see thai-text.ts): Thai clusters as shaped cluster
+   * glyphs where they render, and code points otherwise, so a cluster whose
+   * whole-string render fails still draws as its letters.
+   */
+  private layoutUnits(text: string): number[] {
+    const units: number[] = [];
+    for (const unit of toRenderUnits(text)) {
+      if (isThaiClusterId(unit) && this.getGlyph(unit) === undefined) {
+        for (const char of renderUnitText(unit)) units.push(char.codePointAt(0)!);
+      } else {
+        units.push(unit);
+      }
+    }
+    return units;
+  }
+
+  /**
+   * A Thai cluster shaped as one string by renderText, so the font's own mark
+   * placement applies, then cropped to its ink and placed with the calibrated
+   * pen and line-top origin. The id is derived from the letters, so every JS
+   * context renders the same raster for it (the atlas identity rule above).
+   */
+  private loadClusterGlyph(unit: number): Glyph | null {
+    const origin = this.clusterTextOrigin();
+    if (!origin) return null;
+    const text = renderUnitText(unit);
+    const image = this.renderTextImage(text);
+    const advance = this.measureExact(text);
+    if (!image || advance === null) return null;
+    const base: Glyph = {
+      encoding: unit,
+      dwidthX: Math.round(advance),
+      bbxWidth: 0,
+      bbxHeight: 0,
+      bbxX: 0,
+      bbxY: 0,
+      bitmapRows: [],
+      advance,
+    };
+    const ink = inkBox(image);
+    if (!ink) return base;
+    const width = ink.right - ink.left + 1;
+    const height = ink.bottom - ink.top + 1;
+    const coverage = new Uint8Array(width * height);
+    let hasInk = false;
+    for (let row = 0; row < height; row++) {
+      for (let col = 0; col < width; col++) {
+        const nibble = coverageToNibble(image.pixels[(ink.top + row) * image.width + ink.left + col]!);
+        coverage[row * width + col] = nibble;
+        if (nibble !== 0) hasInk = true;
+      }
+    }
+    if (!hasInk) return base;
+    const inkTop = ink.top - origin.lineTopRow;
+    return {
+      ...base,
+      bbxWidth: width,
+      bbxHeight: height,
+      bbxX: ink.left - origin.penColumn,
+      bbxY: this.ascent - inkTop - height,
+      coverage,
+    };
+  }
+
+  /**
+   * Where renderText puts the pen and the line top, from one letter rendered
+   * both ways. Null (clusters fall back to code points) when either render
+   * fails, e.g. on a platform without renderText.
+   */
+  private clusterTextOrigin(): TextImageOrigin | null {
+    if (this.textImageOrigin !== undefined) return this.textImageOrigin;
+    this.textImageOrigin = null;
+    const cell = this.getGlyph(CLUSTER_CALIBRATION_CODE_POINT);
+    const image = this.renderTextImage(String.fromCodePoint(CLUSTER_CALIBRATION_CODE_POINT));
+    const ink = image ? inkBox(image) : null;
+    if (cell?.coverage && cell.bbxHeight > 0 && ink) {
+      const cellInkTop = this.ascent - cell.bbxY - cell.bbxHeight;
+      this.textImageOrigin = { penColumn: ink.left - cell.bbxX, lineTopRow: ink.top - cellInkTop };
+    }
+    return this.textImageOrigin;
+  }
+
+  private renderTextImage(text: string): TextImage | null {
+    let bytes: Uint8Array;
+    try {
+      bytes = toUint8Array(fontRenderer.renderText(this.path, text, this.sizePx, this.gamma));
+    } catch (error) {
+      console.warn(`renderText failed for ${text}: ${error}`);
+      return null;
+    }
+    if (bytes.length < IMAGE_HEADER_BYTES) return null;
+    const width = bytes[0]! | (bytes[1]! << 8);
+    const height = bytes[2]! | (bytes[3]! << 8);
+    if (width <= 0 || height <= 0 || bytes.length < IMAGE_HEADER_BYTES + width * height) return null;
+    return { width, height, pixels: bytes.subarray(IMAGE_HEADER_BYTES, IMAGE_HEADER_BYTES + width * height) };
+  }
+
+  private measureExact(text: string): number | null {
+    try {
+      const width = Number(fontRenderer.measureTextExact(this.path, text, this.sizePx));
+      return Number.isFinite(width) && width >= 0 ? width : null;
+    } catch {
+      return null;
+    }
+  }
 }
 
-function toCodePoints(text: string): number[] {
-  const cps: number[] = [];
-  for (const char of text) {
-    cps.push(char.codePointAt(0)!);
+/** A renderText line image: gamma-mapped 8-bit coverage, row-major. */
+type TextImage = { width: number; height: number; pixels: Uint8Array };
+
+type InkBox = { left: number; top: number; right: number; bottom: number };
+
+/** The inclusive box of non-zero pixels, or null for an ink-free image. */
+function inkBox(image: TextImage): InkBox | null {
+  let left = image.width;
+  let top = image.height;
+  let right = -1;
+  let bottom = -1;
+  for (let row = 0; row < image.height; row++) {
+    for (let col = 0; col < image.width; col++) {
+      if (image.pixels[row * image.width + col] === 0) continue;
+      if (col < left) left = col;
+      if (col > right) right = col;
+      if (row < top) top = row;
+      bottom = row;
+    }
   }
-  return cps;
+  return right < 0 ? null : { left, top, right, bottom };
 }
 
 function fnv32(text: string): number {

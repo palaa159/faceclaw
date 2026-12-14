@@ -20,6 +20,7 @@ import {
 import { isLocalModelReady } from "../native/local-llm";
 import { shouldShowNotificationOnGlasses } from "../native/notification-sources";
 import { normalizeWhisperServerUrl } from "../native/whisper-server-stt";
+import { SPOKEN_LANGUAGE_CHOICES, formatSpokenLanguageChoice, type SpokenLanguageChoice } from "../native/spoken-languages";
 import { normalizeOpenAiCompatibleUrl } from "../native/openai-chat";
 import { isValidSpotifyClientId, SPOTIFY_CLIENT_ID_KEY } from "../native/spotify-auth";
 import { drawRightValueMenuItem, drawToggleMenuItem, MenuItem, openModalMenu } from "./menu";
@@ -1075,6 +1076,21 @@ export const voiceProviderSetting = new ConfigSettingEnum<VoiceProvider>({
 });
 
 /**
+ * The language spoken to the cloud transcription providers for voice input,
+ * unless a window sets its own (see resolveCaptureLanguage).
+ */
+export const voiceLanguageSetting = new ConfigSettingEnum<SpokenLanguageChoice>({
+  id: "voice-language",
+  label: "Spoken language",
+  storageKey: "voice.language",
+  defaultValue: "auto",
+  values: [...SPOKEN_LANGUAGE_CHOICES],
+  formatValue: formatSpokenLanguageChoice,
+  description:
+    "The language you speak, for cloud transcription. Auto-detect can mistake short or noisy speech; naming the language makes it much more reliable. On-device transcription is English only.",
+});
+
+/**
  * Whether a transcription provider has what it needs to reach its service: an
  * API key, or the Whisper server's URL. The on-device ones always do here
  * (a missing model download is reported when a capture starts).
@@ -1313,10 +1329,10 @@ export const whisperServerLanguageSetting = new ConfigSettingString({
   defaultValue: "",
   editorTitle: "Language code, e.g. en or sk (empty: auto)",
   glassesEditTitle: "Edit Whisper language",
-  formatValue: (value) => value || "Auto-detect",
+  formatValue: (value) => value || "Same as Spoken language",
   validate: (value) => (!value.trim() || /^[a-z]{2,3}$/i.test(value.trim()) ? null : "Use a language code like en, sk or cs."),
   description:
-    "Spoken language for the Whisper server. Leave empty to auto-detect; a wrong fixed language makes Whisper translate into it instead of transcribing.",
+    "Overrides Spoken language for the Whisper server. Leave empty to use Spoken language; a wrong fixed language makes Whisper translate into it instead of transcribing.",
 });
 
 export const whisperServerApiKeySetting = new ConfigSettingString({

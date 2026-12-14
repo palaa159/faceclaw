@@ -164,7 +164,7 @@ function realSettings({ ios }) {
       getStringSetting: (key, fallback) => store.get(key) ?? fallback, setStringSetting: (key, value) => store.set(key, value),
       getBooleanSetting: (key, fallback) => store.get(key) ?? fallback, setBooleanSetting: (key, value) => store.set(key, value) }
       : id.includes('whisper-server-stt') ? { normalizeWhisperServerUrl: value => (/^https?:\/\/\S+$/.test(value.trim()) ? value.trim() : '') }
-      : { Layer: class {}, ASSISTANT_MODEL_CHOICES: [] } };
+      : { Layer: class {}, ASSISTANT_MODEL_CHOICES: [], ...require('../.test-build/app/native/spoken-languages.js') } };
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '..', 'app/ui/dashboard-settings.ts'), 'utf8'),
     { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, sandbox);
   return { settings: sandbox.exports, store };

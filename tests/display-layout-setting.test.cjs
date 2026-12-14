@@ -14,7 +14,7 @@ function settingsFixture(store = new Map()) {
     if (id.includes('screen-size')) return { screenHeight: () => (store.get('deviceType') === 'rayneo-io' ? 220 : 480) };
     if (id.includes('brightness-curve')) return require('../.test-build/app/g2/brightness-curve.js');
     if (id.includes('animation-speed')) return require('../.test-build/app/ui/animation-speed.js');
-    return { Layer: class {}, ASSISTANT_MODEL_CHOICES: [] };
+    return { Layer: class {}, ASSISTANT_MODEL_CHOICES: [], ...require('../.test-build/app/native/spoken-languages.js') };
   }};
   vm.runInNewContext(ts.transpileModule(fs.readFileSync('app/ui/dashboard-settings.ts', 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
