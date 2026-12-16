@@ -29,6 +29,11 @@ Faceclaw's client for it, in app/g2/keyboard/ and app/apps/terminal/terminal-key
 follows the reference client in that repository and the keyboard handling in the
 Glassly app (MIT License): https://github.com/tetramo-labs/glassly.
 
+The G2 firmware Faceclaw installs carries the Thai font build from
+https://github.com/palaa159/even-g2-thai (MIT License), so the glasses' own
+screens keep Thai. Its glyphs are rendered from Maitree by Cadson Demak (SIL Open
+Font License 1.1; see g2flash's patches/thai/OFL-Maitree.txt).
+
 iPhone notification icons are Pebble's notification and timeline icons, from
 https://github.com/pebble-dev/iconography: the original Pebble Technology icons
 and Rebble community additions. They are licensed under the Apache License 2.0;

@@ -4,7 +4,13 @@
 # embedded copy of its byte-patch set.
 #
 # Usage:
-#   scripts/update_deltas.sh
+#   scripts/update_deltas.sh               # Faceclaw + Thai font (default)
+#   scripts/update_deltas.sh --without-thai # Faceclaw only
+#
+# The default embeds g2flash's combined build (build_cfw.sh --with-thai): the
+# even-g2-thai font build with the CFW layered on top, so the G2's stock screens
+# keep Thai while Faceclaw runs. Faceclaw's own text is drawn on the phone
+# either way.
 #
 # Set G2FLASH_DIR to use a g2flash checkout somewhere other than ../g2flash.
 
@@ -13,7 +19,15 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 FACECLAW_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 G2FLASH_DIR="${G2FLASH_DIR:-"$FACECLAW_DIR/../g2flash"}"
-PATCH_JSON="$G2FLASH_DIR/patches/cfw_patches.json"
+PATCH_NAME="cfw_thai_patches.json"
+BUILD_FLAGS=(--with-thai)
+for arg in "$@"; do
+  case "$arg" in
+    --without-thai) PATCH_NAME="cfw_patches.json"; BUILD_FLAGS=() ;;
+    *) echo "error: unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
+PATCH_JSON="$G2FLASH_DIR/patches/$PATCH_NAME"
 OUTPUT_TS="$FACECLAW_DIR/app/g2/firmware/cfw-patches.ts"
 
 if [ ! -x "$G2FLASH_DIR/build_cfw.sh" ]; then
@@ -32,10 +46,10 @@ fi
 echo "Building and verifying custom firmware in $G2FLASH_DIR..."
 (
   cd "$G2FLASH_DIR"
-  ./build_cfw.sh --skip-venv
+  ./build_cfw.sh --skip-venv ${BUILD_FLAGS[@]+"${BUILD_FLAGS[@]}"}
 )
 
-python3 - "$PATCH_JSON" "$OUTPUT_TS" <<'PY'
+python3 - "$PATCH_JSON" "$OUTPUT_TS" "$PATCH_NAME" <<'PY'
 import json
 import os
 from pathlib import Path
@@ -62,7 +76,7 @@ if not isinstance(patch_set["base"], str) or not isinstance(patch_set["patches"]
 base_name = patch_set["base"]
 version = base_name.removeprefix("g2_").removesuffix(".bin")
 serialized = json.dumps(patch_set, indent=2, ensure_ascii=False)
-generated = f"""// AUTO-GENERATED from g2flash/patches/cfw_patches.json — do not edit by hand.
+generated = f"""// AUTO-GENERATED from g2flash/patches/{sys.argv[3]} — do not edit by hand.
 // Regenerate with scripts/update_deltas.sh.
 // Turns the stock G2 {version} image into the Faceclaw custom firmware.
 
