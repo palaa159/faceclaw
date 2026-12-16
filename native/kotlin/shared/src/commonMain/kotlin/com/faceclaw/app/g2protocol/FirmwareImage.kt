@@ -26,7 +26,11 @@ object FirmwareImage {
     const val MAX_SEGMENTS = 6
     const val REQUIRED_SEGMENT = "ota/s200_firmware_ota.bin"
     const val APP_LOAD_ADDR = 0x00438000L
-    const val APP_MAX_END = 0x007F0000L
+    // 8 KB below the OTA flag (0x7FE000). Stock 2.5.0.14 addresses nothing in
+    // MRAM above its own end except the OTA flag and the settings page
+    // (0x7FF000). Keep in sync with APP_MAX_END in g2flash's g2flash.py and
+    // patches/patch_compress.py (evidence: g2flash docs/firmware-rebase-2.5.0.md).
+    const val APP_MAX_END = 0x007FC000L
     const val APP_PREAMBLE = 0x20
 
     class Segment(
