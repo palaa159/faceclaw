@@ -24,7 +24,8 @@ import { applyGlanceAngle, glassesHeadUpTrigger, syncGlanceAngleOriginal } from 
 import { glanceAngleTriggerDegrees, glanceTapTimeoutMs } from "../apps/glanceboard/glanceboard-settings";
 import { GLANCE_TILT_MAX_MS, glanceTiltMaxMs } from "./glance-state";
 import { grayImageToPreviewSource } from "../native/gray-image-preview";
-import { firmwareIncompatibilityMessage, hasCompatibleFirmware } from "./firmware-compat";
+import { firmwareIncompatibilityMessage, hasCompatibleFirmware, parseFirmwareExtension } from "./firmware-compat";
+import { liteFirmware, setLiteFirmware } from "./firmware-features";
 import { keyboardService } from "./keyboard/service";
 import type { KeyEvent } from "./keyboard/keys";
 import { hasExtractedEvenHubFonts } from "./firmware-builder";
@@ -1762,8 +1763,15 @@ class DashboardController {
         );
         const warning = firmwareIncompatibilityMessage(info) ?? "";
         // The firmware contract is all-or-nothing: a compatible revision has
-        // every extension (wake lease, wear notifications, ...) we use.
+        // every extension (wake lease, wear notifications, ...) we use, except
+        // the ones a lite build leaves out (firmware-features.ts).
         const customFirmwareConfirmed = !warning && hasCompatibleFirmware(info);
+        const extension = parseFirmwareExtension(info.extension);
+        const lite = extension.kind === "faceclaw" && extension.lite === true;
+        if (lite !== liteFirmware()) {
+          setLiteFirmware(lite);
+          this.syncKeyboardLink();
+        }
         if (customFirmwareConfirmed !== this.customFirmwareConfirmed) {
           this.customFirmwareConfirmed = customFirmwareConfirmed;
           this.faceclawWakeLeaseState = null;
@@ -2699,6 +2707,7 @@ class DashboardController {
     const up =
       this.phase === "connected" &&
       this.customFirmwareConfirmed &&
+      !liteFirmware() &&
       glassesTypeSetting.get() === "g2";
     // Charging, or a disconnect the user asked for: the link is still up, so
     // the DISABLE gets out ahead of everything the teardown sends.

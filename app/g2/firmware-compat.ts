@@ -8,14 +8,18 @@
  *   "Faceclaw/<n>"  -- Faceclaw's custom firmware, revision <n>. The revision
  *                      goes up whenever the firmware contract changes and is
  *                      not kept in sync with Faceclaw app versions.
+ *   "Faceclaw/<n> lite" -- the same revision built without mic control, the
+ *                      Bluetooth keyboard, the R1 ring, iPhone notifications,
+ *                      the ambient light sensor and the compass, to make room
+ *                      for the Thai font (see firmware-features.ts).
  *   "EVENCFW/..."   -- older Faceclaw firmware, from before revisions existed
  *                      (it advertised feature tokens instead). Always outdated.
  *   (empty)         -- stock firmware; it never sends the field.
  *   anything else   -- custom firmware from a different source.
  *
  * Because an exact revision is required, nothing else in the app gates on the
- * extension string: once the firmware is compatible, every feature it provides
- * is assumed present.
+ * extension string beyond the lite suffix: once the firmware is compatible,
+ * every feature it provides is assumed present.
  */
 
 export type FirmwareInfo = {
@@ -29,6 +33,8 @@ export type FirmwareInfo = {
 export const REQUIRED_FACECLAW_FIRMWARE_VERSION = 45;
 
 const FACECLAW_PREFIX = "Faceclaw/";
+// Keep in sync with the caps string in g2flash patches/settings_ext.c (CFW_LITE).
+const FACECLAW_LITE_SUFFIX = "lite";
 const LEGACY_PREFIX = "EVENCFW";
 
 // The stock firmware release Faceclaw's custom image is built from. Stock at or
@@ -46,8 +52,8 @@ export const VALIDATED_STOCK_VERSION_TEXT = VALIDATED_STOCK_VERSION.join(".");
 export type FirmwareExtension =
   /** Nothing in the slot: stock firmware. */
   | { kind: "none" }
-  /** Faceclaw's firmware at the given revision. */
-  | { kind: "faceclaw"; version: number }
+  /** Faceclaw's firmware at the given revision; `lite` when built without some features. */
+  | { kind: "faceclaw"; version: number; lite?: true }
   /** Pre-revision Faceclaw firmware ("EVENCFW/<ver> <tokens>"). */
   | { kind: "legacy-faceclaw"; text: string }
   /** Custom firmware from some other project. */
@@ -57,8 +63,11 @@ export function parseFirmwareExtension(extension: string): FirmwareExtension {
   const text = extension.trim();
   if (!text) return { kind: "none" };
   if (text.startsWith(FACECLAW_PREFIX)) {
-    const version = parseInt(text.slice(FACECLAW_PREFIX.length), 10);
-    if (Number.isFinite(version) && version >= 0) return { kind: "faceclaw", version };
+    const [revision, ...flags] = text.slice(FACECLAW_PREFIX.length).split(/\s+/);
+    const version = parseInt(revision, 10);
+    if (Number.isFinite(version) && version >= 0) {
+      return flags.includes(FACECLAW_LITE_SUFFIX) ? { kind: "faceclaw", version, lite: true } : { kind: "faceclaw", version };
+    }
     return { kind: "other", text };
   }
   if (text.startsWith(LEGACY_PREFIX)) return { kind: "legacy-faceclaw", text };
@@ -69,7 +78,7 @@ export function parseFirmwareExtension(extension: string): FirmwareExtension {
 export function describeFirmwareExtension(extension: FirmwareExtension): string {
   switch (extension.kind) {
     case "faceclaw":
-      return `Faceclaw firmware revision ${extension.version}`;
+      return `Faceclaw firmware revision ${extension.version}${extension.lite ? " (lite)" : ""}`;
     case "legacy-faceclaw":
       return `an older Faceclaw firmware (reported "${extension.text}")`;
     case "other":

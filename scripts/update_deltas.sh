@@ -4,13 +4,18 @@
 # embedded copy of its byte-patch set.
 #
 # Usage:
-#   scripts/update_deltas.sh               # Faceclaw + Thai font (default)
+#   scripts/update_deltas.sh               # Faceclaw lite + Thai 16/20/24 px (default)
+#   scripts/update_deltas.sh --full-thai   # Faceclaw + all eight Thai sizes
 #   scripts/update_deltas.sh --without-thai # Faceclaw only
 #
-# The default embeds g2flash's combined build (build_cfw.sh --with-thai): the
-# even-g2-thai font build with the CFW layered on top, so the G2's stock screens
-# keep Thai while Faceclaw runs. Faceclaw's own text is drawn on the phone
-# either way.
+# The default embeds g2flash's lite combined build (build_cfw.sh
+# --with-thai-lite): the even-g2-thai font build at three sizes with the CFW
+# layered on top, so the G2's stock screens keep Thai while Faceclaw runs. It
+# leaves out mic control, the Bluetooth keyboard, the R1 ring, iPhone
+# notifications, the ambient light sensor and the compass
+# (app/g2/firmware-features.ts), because the full combined image is larger
+# than the temples accept over Case USB. Faceclaw's own text is drawn on the
+# phone either way.
 #
 # Set G2FLASH_DIR to use a g2flash checkout somewhere other than ../g2flash.
 
@@ -19,10 +24,11 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 FACECLAW_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 G2FLASH_DIR="${G2FLASH_DIR:-"$FACECLAW_DIR/../g2flash"}"
-PATCH_NAME="cfw_thai_patches.json"
-BUILD_FLAGS=(--with-thai)
+PATCH_NAME="cfw_thai_lite_patches.json"
+BUILD_FLAGS=(--with-thai-lite)
 for arg in "$@"; do
   case "$arg" in
+    --full-thai) PATCH_NAME="cfw_thai_patches.json"; BUILD_FLAGS=(--with-thai) ;;
     --without-thai) PATCH_NAME="cfw_patches.json"; BUILD_FLAGS=() ;;
     *) echo "error: unknown option: $arg" >&2; exit 2 ;;
   esac

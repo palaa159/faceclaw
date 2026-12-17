@@ -19,6 +19,10 @@ test("parseFirmwareExtension recognizes each slot format", () => {
   });
   assert.deepEqual(compat.parseFirmwareExtension("EVENCFW"), { kind: "legacy-faceclaw", text: "EVENCFW" });
   assert.deepEqual(compat.parseFirmwareExtension("OtherCFW/3"), { kind: "other", text: "OtherCFW/3" });
+  // A lite build keeps the revision and is flagged.
+  assert.deepEqual(compat.parseFirmwareExtension("Faceclaw/45 lite"), { kind: "faceclaw", version: 45, lite: true });
+  assert.equal(compat.hasCompatibleFirmware(info(`Faceclaw/${REQUIRED} lite`)), true);
+  assert.match(compat.describeFirmwareExtension({ kind: "faceclaw", version: 45, lite: true }), /\(lite\)/);
   // A Faceclaw prefix without a usable number is not ours.
   assert.deepEqual(compat.parseFirmwareExtension("Faceclaw/x"), { kind: "other", text: "Faceclaw/x" });
 });
